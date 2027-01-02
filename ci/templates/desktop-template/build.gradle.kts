@@ -7,8 +7,10 @@ plugins {
 }
 
 repositories {
-    mavenCentral()
-    maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
+    mavenCentral {
+        url = uri("https://cache-redirector.jetbrains.com/maven-central")
+    }
+    maven("https://packages.jetbrains.team/maven/p/cmp/dev")
     google()
 }
 

@@ -1,7 +1,10 @@
 pluginManagement {
     repositories {
+        mavenCentral {
+            url = uri("https://cache-redirector.jetbrains.com/maven-central")
+        }
+        maven("https://packages.jetbrains.team/maven/p/cmp/dev")
         gradlePluginPortal()
-        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
     }
 
     plugins {

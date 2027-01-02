@@ -1,5 +1,4 @@
 import kotlinx.validation.ExperimentalBCVApi
-import org.jetbrains.compose.ExperimentalComposeLibrary
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -8,31 +7,44 @@ plugins {
     id("org.jetbrains.compose")
     id("org.jetbrains.kotlin.plugin.compose")
     id("maven-publish")
-    id("com.android.library")
+    id("com.android.kotlin.multiplatform.library")
     id("org.jetbrains.kotlinx.binary-compatibility-validator")
 }
 
+configureKotlinCompatibility()
+
 kotlin {
     jvm("desktop")
-    androidTarget {
-        publishLibraryVariants("release")
-        compilations.all {
-            compileTaskProvider.configure {
-                compilerOptions {
-                    jvmTarget.set(JvmTarget.JVM_11)
-                }
+    android {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_11)
+        }
+        namespace = "org.jetbrains.compose.components.resources"
+        compileSdk { version = release(37) { minorApiLevel = 2 } }
+        minSdk = 23
+
+        androidResources.enable = true
+
+        optimization {
+            consumerKeepRules.apply {
+                publish = true
+                file("consumer-rules.pro")
             }
         }
+
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
     }
-    iosX64()
     iosArm64()
     iosSimulatorArm64()
     js {
         browser {
-            testTask(Action {
-                enabled = false
-            })
+            testTask {
+                useKarma { useChromeHeadless() }
+            }
         }
+        binaries.executable()
     }
 
     @OptIn(ExperimentalWasmDsl::class)
@@ -42,16 +54,12 @@ kotlin {
             compilerOptions.freeCompilerArgs.add("-Xwasm-enable-array-range-checks")
         }
         browser {
-            testTask(Action {
-                useKarma {
-                    useChromeHeadless()
-                    useConfigDirectory(project.projectDir.resolve("karma.config.d").resolve("wasm"))
-                }
-            })
+            testTask {
+                useKarma { useChromeHeadless() }
+            }
         }
         binaries.executable()
     }
-    macosX64()
     macosArm64()
 
     applyDefaultHierarchyTemplate()
@@ -77,8 +85,8 @@ kotlin {
 
         val commonMain by getting {
             dependencies {
-                implementation(compose.runtime)
-                implementation(compose.foundation)
+                implementation(libs.compose.runtime)
+                implementation(libs.compose.foundation)
                 implementation(libs.kotlinx.coroutines.core)
             }
         }
@@ -86,9 +94,8 @@ kotlin {
             dependencies {
                 implementation(kotlin("test"))
                 implementation(libs.kotlinx.coroutines.test)
-                implementation(compose.material3)
-                @OptIn(ExperimentalComposeLibrary::class)
-                implementation(compose.uiTest)
+                implementation(libs.compose.material3)
+                implementation(libs.compose.ui.test)
             }
         }
         val blockingMain by creating {
@@ -127,17 +134,13 @@ kotlin {
                 compileOnly(libs.androidx.test.monitor)
             }
         }
-        val androidInstrumentedTest by getting {
+        val androidHostTest by getting {
             dependsOn(jvmAndAndroidTest)
             dependencies {
-                implementation(libs.androidx.test.core)
-                implementation(libs.androidx.compose.ui.test)
+                implementation(libs.robolectric)
                 implementation(libs.androidx.compose.ui.test.manifest)
                 implementation(libs.androidx.compose.ui.test.junit4)
             }
-        }
-        val androidUnitTest by getting {
-            dependsOn(jvmAndAndroidTest)
         }
         val nativeMain by getting {
             dependsOn(skikoMain)
@@ -147,58 +150,15 @@ kotlin {
             dependsOn(skikoTest)
             dependsOn(blockingTest)
         }
-        val webMain by creating {
+        val webMain by getting {
             dependsOn(skikoMain)
-        }
-        val jsMain by getting {
-            dependsOn(webMain)
-        }
-        val wasmJsMain by getting {
-            dependsOn(webMain)
-        }
-        val webTest by creating {
-            dependsOn(skikoTest)
-        }
-        val jsTest by getting {
-            dependsOn(webTest)
-        }
-        val wasmJsTest by getting {
-            dependsOn(webTest)
-        }
-    }
-}
-
-android {
-    compileSdk = 35
-    namespace = "org.jetbrains.compose.components.resources"
-    defaultConfig {
-        minSdk = 23
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    @Suppress("UnstableApiUsage")
-    testOptions {
-        managedDevices {
-            devices {
-                maybeCreate<com.android.build.api.dsl.ManagedVirtualDevice>("pixel5").apply {
-                    device = "Pixel 5"
-                    apiLevel = 31
-                    systemImageSource = "aosp"
-                }
+            dependencies {
+                implementation(libs.kotlinx.browser)
             }
         }
-    }
-    sourceSets {
-        val commonTestResources = "src/commonTest/resources"
-        named("androidTest") {
-            resources.srcDir(commonTestResources)
-            assets.srcDir("src/androidInstrumentedTest/assets")
+        val webTest by getting {
+            dependsOn(skikoTest)
         }
-        named("test") { resources.srcDir(commonTestResources) }
-        named("main") { manifest.srcFile("src/androidMain/AndroidManifest.xml") }
     }
 }
 
@@ -229,5 +189,10 @@ tasks {
     withType<Test> {
         dependsOn(desktopTestProcessResources)
         environment("RESOURCES_PATH", desktopTestProcessResources.map { it.destinationDir.absolutePath }.get())
+    }
+
+    withType<Test>().matching { it.name == "testAndroidHostTest" }.configureEach {
+        // Required by Robolectric on JDK 25+ to initialize Android's FileDescriptor internals.
+        jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
     }
 }

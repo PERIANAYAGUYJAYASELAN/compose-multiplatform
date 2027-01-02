@@ -11,7 +11,6 @@ plugins {
 kotlin {
 
     listOf(
-        macosX64(),
         macosArm64(),
     ).forEach {
         it.binaries {
@@ -31,9 +30,9 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(compose.runtime)
-                implementation(compose.material)
-                implementation(compose.components.resources)
+                implementation("org.jetbrains.compose.runtime:runtime:COMPOSE_VERSION_PLACEHOLDER")
+                implementation("org.jetbrains.compose.material:material:COMPOSE_VERSION_PLACEHOLDER")
+                implementation("org.jetbrains.compose.components:components-resources:COMPOSE_VERSION_PLACEHOLDER")
             }
         }
     }

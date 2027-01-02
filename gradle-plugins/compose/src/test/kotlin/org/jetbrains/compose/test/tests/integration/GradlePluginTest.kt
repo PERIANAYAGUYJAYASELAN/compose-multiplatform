@@ -5,8 +5,8 @@
 
 package org.jetbrains.compose.test.tests.integration
 
-import org.gradle.internal.impldep.junit.framework.TestCase.assertEquals
-import org.gradle.internal.impldep.junit.framework.TestCase.assertTrue
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.gradle.util.GradleVersion
 import org.jetbrains.compose.desktop.ui.tooling.preview.rpc.PreviewLogger
 import org.jetbrains.compose.desktop.ui.tooling.preview.rpc.RemoteConnection
@@ -24,21 +24,62 @@ import java.net.SocketTimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
-import kotlin.test.assertContentEquals
 import kotlin.test.assertFalse
 
 class GradlePluginTest : GradlePluginTestBase() {
     @Test
+    fun renderingBackendSwitch() = checkRenderingBackendSwitch("build.gradle.kts")
+
+    @Test
+    fun renderingBackendSwitchGroovy() = checkRenderingBackendSwitch("build.gradle")
+
+    private fun checkRenderingBackendSwitch(buildScript: String) = with(testProject("misc/renderingBackend")) {
+        val unusedBuildScript = if (buildScript == "build.gradle") "build.gradle.kts" else "build.gradle"
+        check(file(unusedBuildScript).delete())
+        for (backend in listOf(null, "Ganesh", "Graphite", "Ganesh")) {
+            val args = backend?.let { arrayOf("-Pbackend=$it") } ?: emptyArray()
+            for (target in listOf("iosArm64", "iosSimulatorArm64")) {
+                gradle(
+                    "dependencyInsight", "--configuration", "${target}CompileKlibraries",
+                    "--dependency", "skiko-ganesh-gpu-provider", *args,
+                ).checks {
+                    check.logDoesntContain("FAILED")
+                    check.logContains("org.jetbrains.skiko:skiko-ganesh-gpu-provider")
+                    if (backend == "Graphite") {
+                        check.logContains("org.jetbrains.skiko:skiko-graphite-gpu-provider")
+                        check.logContains("Graphite was selected as the iOS rendering backend")
+                    } else {
+                        check.logDoesntContain("org.jetbrains.skiko:skiko-graphite-gpu-provider")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun skikoRuntimeFromTestCompilation() = with(
+        testProject("misc/wasmTestSkiko")
+    ) {
+        gradle(":unpackTestSkikoRuntimeForJs").checks {
+            val jsRuntimeFiles = file("./build/compose/skiko-js-test-runtime")
+                .listFiles()!!.map { it.name }
+            assertTrue(jsRuntimeFiles.contains("skiko.wasm"), "JS runtime files: $jsRuntimeFiles")
+        }
+        gradle(":unpackTestSkikoRuntimeForWasmJs").checks {
+            val wasmRuntimeFiles = file("./build/compose/skiko-wasmJs-test-runtime")
+                .listFiles()!!.map { it.name }
+            assertTrue(wasmRuntimeFiles.contains("skiko.wasm"), "Wasm runtime files: $wasmRuntimeFiles")
+            assertTrue(wasmRuntimeFiles.contains("skiko.mjs"), "Wasm runtime files: $wasmRuntimeFiles")
+        }
+    }
+
+    @Test
     fun skikoWasm() = with(
-        testProject(
-            "misc/skikoWasm",
-            // TODO: enable the configuration cache after moving all test projects to kotlin 2.0 or newer
-            defaultTestEnvironment.copy(useGradleConfigurationCache = false)
-        )
+        testProject("misc/skikoWasm")
     ) {
         gradle(":build").checks {
-            check.taskSuccessful(":unpackSkikoWasmRuntime")
-            check.taskSuccessful(":processSkikoRuntimeForKWasm")
+            check.taskSuccessful(":unpackSkikoRuntimeForJs")
+            check.taskSuccessful(":unpackSkikoRuntimeForWasmJs")
             check.taskSuccessful(":compileKotlinJs")
             check.taskSuccessful(":compileKotlinWasmJs")
             check.taskSuccessful(":wasmJsBrowserDistribution")
@@ -48,12 +89,23 @@ class GradlePluginTest : GradlePluginTestBase() {
                 checkExists()
                 assertTrue(isDirectory)
                 val distributionFiles = listFiles()!!.map { it.name }.toList()
-                assertFalse(
-                    distributionFiles.contains("skiko.wasm"),
-                    "skiko.wasm is probably a duplicate"
+                val skikoWasmFiles = file("./build/compose/skiko-wasmJs-runtime")
+                    .listFiles()!!
+                    .filter { it.extension == "wasm" }
+                    .map { it.name }
+
+                assertTrue(skikoWasmFiles.isNotEmpty(), "Expected Skiko Wasm modules")
+                skikoWasmFiles.forEach { name ->
+                    assertFalse(
+                        distributionFiles.contains(name),
+                        "$name is probably a duplicate"
+                    )
+                }
+                // One app module plus all Skiko modules, emitted with mangled names.
+                assertEquals(
+                    1 + skikoWasmFiles.size,
+                    distributionFiles.count { it.endsWith(".wasm") }
                 )
-                // one file is the app wasm file and another one is skiko wasm file with a mangled name
-                assertEquals(2, distributionFiles.filter { it.endsWith(".wasm") }.size)
             }
 
             file("./build/dist/js/productionExecutable").apply {
@@ -86,13 +138,14 @@ class GradlePluginTest : GradlePluginTestBase() {
             }
         }
 
-    // Note: we can't test non-jvm targets with Kotlin older than 2.2.0, because of klib abi version bump in 2.2.0
-    private val oldestSupportedKotlinVersion = "2.2.0"
+    // Note: older version is fine for k/jvm, k/android projects
+    private val oldestSupportedKotlinJvmVersion = "2.3.0"
+
     @Test
     fun testOldestKotlinMpp() = with(
         testProject(
             "application/mpp",
-            testEnvironment = defaultTestEnvironment.copy(kotlinVersion = oldestSupportedKotlinVersion)
+            testEnvironment = defaultTestEnvironment.copy(kotlinVersion = oldestSupportedKotlinJvmVersion)
         )
     ) {
         val logLine = "Kotlin MPP app is running!"
@@ -102,15 +155,48 @@ class GradlePluginTest : GradlePluginTestBase() {
         }
     }
 
+    // Note: we can't test non-jvm targets with Kotlin older than 2.4.0, because of klib abi version bump in 2.4.0
+    private val oldestSupportedKotlinMultiplatformVersion = "2.4.0"
+
     @Test
     fun testOldestKotlinJsMpp() = with(
         testProject(
             "application/jsMpp",
-            testEnvironment = defaultTestEnvironment.copy(kotlinVersion = oldestSupportedKotlinVersion)
+            testEnvironment = defaultTestEnvironment.copy(kotlinVersion = oldestSupportedKotlinMultiplatformVersion)
         )
     ) {
         gradle(":compileKotlinJs").checks {
             check.taskSuccessful(":compileKotlinJs")
+        }
+    }
+
+    // https://youtrack.jetbrains.com/issue/CMP-11006
+    @Test
+    fun testJsNoExecutableTests() = with(
+        testProject("misc/jsNoExecutableTests")
+    ) {
+        gradle("jsBrowserTest", "--dry-run").checks {
+            check.taskSkipped(":checkComposeUiTestConfigurationForJs")
+            check.taskSkipped(":jsBrowserTest")
+        }
+        gradle("checkComposeUiTestConfigurationForJs").checks {
+            check.taskSuccessful(":checkComposeUiTestConfigurationForJs")
+            check.logContains("The 'js' test compilation depends on Skiko, but no executable binary is declared.")
+        }
+    }
+
+    @Test
+    fun testJsNoExecutableWarningSuppressed() = with(
+        testProject("misc/jsNoExecutableTests")
+    ) {
+        file("gradle.properties").appendText("\ncompose.web.suppressSkikoRuntimeWarning=true\n")
+        gradle("jsBrowserTest", "--dry-run").checks {
+            check.taskSkipped(":checkComposeUiTestConfigurationForJs")
+            check.taskSkipped(":jsBrowserTest")
+        }
+        gradle("checkComposeUiTestConfigurationForJs").checks {
+            check.taskSkipped(":checkComposeUiTestConfigurationForJs")
+            check.logDoesntContain("The 'js' test compilation depends on Skiko, but no executable binary is declared.")
         }
     }
 
@@ -174,6 +260,17 @@ class GradlePluginTest : GradlePluginTestBase() {
         val actualReceivedConfigCount = receivedConfigCount.get()
         check(actualReceivedConfigCount == expectedReceivedConfigCount) {
             "Expected to receive $expectedReceivedConfigCount preview configs, got $actualReceivedConfigCount"
+        }
+    }
+
+    //https://youtrack.jetbrains.com/issue/CMP-10608
+    @Test
+    fun testEarlyTaskMaterialization(): Unit = with(testProject("misc/skikoWasm")) {
+        //whenTaskAdded materialize tasks in the configuration phase
+        file("build.gradle").appendText("\ntasks.whenTaskAdded { }")
+
+        gradle("tasks").checks {
+            check.taskSuccessful(":tasks")
         }
     }
 

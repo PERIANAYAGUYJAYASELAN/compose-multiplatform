@@ -18,6 +18,7 @@ data class TestEnvironment(
     val gradleVersion: String = TestProperties.gradleVersion,
     val agpVersion: String = TestProperties.agpVersion,
     val composeGradlePluginVersion: String = TestProperties.composeGradlePluginVersion,
+    val composeVersion: String = TestProperties.composeVersion,
     val mokoResourcesPluginVersion: String = "0.23.0",
     val composeCompilerPlugin: String? = null,
     val composeCompilerArgs: String? = null,
@@ -27,6 +28,7 @@ data class TestEnvironment(
 ) {
     private val placeholders = linkedMapOf(
         "COMPOSE_GRADLE_PLUGIN_VERSION_PLACEHOLDER" to composeGradlePluginVersion,
+        "COMPOSE_VERSION_PLACEHOLDER" to composeVersion,
         "KOTLIN_VERSION_PLACEHOLDER" to kotlinVersion,
         "AGP_VERSION_PLACEHOLDER" to agpVersion,
         "COMPOSE_COMPILER_PLUGIN_PLACEHOLDER" to composeCompilerPlugin,
@@ -59,7 +61,10 @@ class TestProject(
     private val additionalArgs = listOfNotNull(
         "--info",
         "--stacktrace",
+        "-Pkotlin.js.yarn=false",
         "-P${ComposeProperties.VERBOSE}=${testEnvironment.composeVerbose}",
+        "--init-script", File("../../ci/cache-redirector.init.gradle").absolutePath,
+        "--init-script", testProjectsRootDir.resolve("npm-workarounds.init.gradle").absolutePath,
         if (testEnvironment.parsedGradleVersion < GradleVersion.version("8.0")) {
             null
         } else {
@@ -141,17 +146,7 @@ class TestProject(
         testEnvironment.workingDir.resolve(path)
 
     fun modifyText(path: String, fn: (String) -> String) {
-        val file = file(path)
-        val oldContent = file.readText()
-        val newContent = fn(oldContent)
-        file.writeText(newContent)
-    }
-
-    fun appendText(path: String, fn: () -> String) {
-        val file = file(path)
-        val oldContent = file.readText()
-        val newContent = oldContent + "\n" + fn()
-        file.writeText(newContent)
+        file(path).modify(fn)
     }
 
     fun modifyGradleProperties(fn: Properties.() -> Unit) {

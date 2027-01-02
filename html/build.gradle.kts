@@ -1,3 +1,8 @@
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsPlugin
+
 import jetbrains.compose.web.gradle.SeleniumDriverPlugin
 import org.gradle.api.tasks.testing.AbstractTestTask
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
@@ -11,6 +16,20 @@ plugins {
 }
 
 val COMPOSE_WEB_VERSION: String = extra["compose.version"] as String
+val localProperties = java.util.Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) {
+        file.inputStream().use(::load)
+    }
+}
+
+fun setting(name: String): String? =
+    localProperties.getProperty(name) ?: providers.gradleProperty(name).orNull
+
+val COMPOSE_HTML_EAP_VERSION: String by lazy {
+    requireNotNull(setting("compose.html.eap.version"))
+}
+val COMPOSE_REPO_URL: String? by project
 val COMPOSE_REPO_USERNAME: String? by project
 val COMPOSE_REPO_KEY: String? by project
 val COMPOSE_WEB_BUILD_WITH_SAMPLES = project.property("compose.web.buildSamples")!!.toString().toBoolean()
@@ -19,11 +38,12 @@ kotlinKarmaConfig.rootDir = rootProject.rootDir.toString()
 
 apply<SeleniumDriverPlugin>()
 
-fun Project.isSampleProject() = projectDir.parentFile.name == "examples"
+// Only the browser samples have bundle-size tasks; EAP examples also include JVM-only projects.
+fun Project.isSampleProject() = path.startsWith(":examples:")
 
 tasks.register("printBundleSize") {
     dependsOn(
-        subprojects.filter { it.isSampleProject() }.map { ":examples:${it.name}:printBundleSize" }
+        subprojects.filter { it.isSampleProject() }.map { "${it.path}:printBundleSize" }
     )
 }
 
@@ -31,8 +51,19 @@ subprojects {
     apply(plugin = "maven-publish")
 
     val projectName = name
-    group = "org.jetbrains.compose.html"
-    version = COMPOSE_WEB_VERSION
+    val isComposeHtmlEapProject = project.name in setOf(
+        "html-core-eap",
+        "html-svg-eap",
+        "internal-html-core-runtime-eap",
+        "internal-html-serialization-eap",
+    )
+    if (isComposeHtmlEapProject) {
+        group = "org.jetbrains.compose.html.eap"
+        version = COMPOSE_HTML_EAP_VERSION
+    } else {
+        group = "org.jetbrains.compose.html"
+        version = COMPOSE_WEB_VERSION
+    }
 
     if ((project.name != "html-widgets") && (project.name != "html-integration-widgets")) {
         afterEvaluate {
@@ -67,18 +98,49 @@ subprojects {
             repositories {
                 maven {
                     name = "internal"
-                    url = uri("https://maven.pkg.jetbrains.space/public/p/compose/dev")
+                    url = uri(
+                        COMPOSE_REPO_URL ?: System.getenv("COMPOSE_REPO_URL")
+                        ?: "https://packages.jetbrains.team/maven/p/cmp/dev"
+                    )
                     credentials {
-                        username = COMPOSE_REPO_USERNAME ?: ""
-                        password = COMPOSE_REPO_KEY ?: ""
+                        username = COMPOSE_REPO_USERNAME ?: System.getenv("COMPOSE_REPO_USERNAME") ?: ""
+                        password = COMPOSE_REPO_KEY ?: System.getenv("COMPOSE_REPO_KEY") ?: ""
                     }
                 }
             }
             publications.all {
                 this as MavenPublication
                 pom {
-                    name.set("JetBrains Compose Multiplatform HTML library")
-                    description.set("JetBrains Compose Multiplatform HTML library")
+                    name.set(
+                        when (projectName) {
+                            "html-core-eap" -> "JetBrains Compose HTML EAP core"
+                            "html-svg-eap" -> "JetBrains Compose HTML EAP SVG"
+                            "internal-html-core-runtime-eap" ->
+                                "JetBrains Compose HTML EAP internal runtime"
+
+                            "internal-html-serialization-eap" ->
+                                "JetBrains Compose HTML EAP internal serialization"
+
+                            else -> "JetBrains Compose HTML library"
+                        }
+                    )
+                    description.set(
+                        when (projectName) {
+                            "html-core-eap" ->
+                                "Experimental commonized JetBrains Compose HTML core library"
+
+                            "html-svg-eap" ->
+                                "Experimental commonized JetBrains Compose HTML SVG library"
+
+                            "internal-html-core-runtime-eap" ->
+                                "Experimental commonized JetBrains Compose HTML internal runtime"
+
+                            "internal-html-serialization-eap" ->
+                                "Shared internal serialization rules for JetBrains Compose HTML EAP and its compiler plugin"
+
+                            else -> "JetBrains Compose HTML library"
+                        }
+                    )
                     url.set("https://www.jetbrains.com/lp/compose-mpp/")
                     licenses {
                         license {
@@ -182,19 +244,15 @@ subprojects {
     }
 
     repositories {
+        mavenCentral {
+            url = uri("https://cache-redirector.jetbrains.com/maven-central")
+        }
+        maven {
+            url = uri("https://packages.jetbrains.team/maven/p/cmp/dev")
+        }
         gradlePluginPortal()
-        mavenLocal()
-        mavenCentral()
-        maven {
-            url = uri("https://maven.pkg.jetbrains.space/public/p/compose/dev")
-        }
-        maven {
-            url = uri("https://maven.pkg.jetbrains.space/public/p/kotlinx-coroutines/maven")
-        }
-        maven {
-            url = uri("https://packages.jetbrains.team/maven/p/ui/dev")
-        }
         google()
+        mavenLocal()
     }
 
     tasks.withType<AbstractTestTask> {
@@ -204,5 +262,18 @@ subprojects {
             showStandardStreams = true
             showStackTraces = true
         }
+    }
+}
+
+allprojects {
+    // TODO https://youtrack.jetbrains.com/issue/CMP-11110 Remove compromised root certificate workaround after updating to Kotlin 2.5.0
+    // Override the node version to fix https://youtrack.jetbrains.com/issue/CMP-11011
+    // Workaround is from https://youtrack.jetbrains.com/issue/KT-90732
+    val subproject = this
+    subproject.plugins.withType<NodeJsPlugin>().configureEach {
+        subproject.extensions.getByType(NodeJsEnvSpec::class.java).version.set("26.12.1")
+    }
+    subproject.plugins.withType<WasmNodeJsPlugin>().configureEach {
+        subproject.extensions.getByType(WasmNodeJsEnvSpec::class.java).version.set("26.12.1")
     }
 }

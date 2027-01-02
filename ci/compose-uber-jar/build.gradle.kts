@@ -9,7 +9,9 @@ plugins {
 val properties = ComposeUberJarProperties()
 
 repositories {
-    mavenCentral()
+    mavenCentral {
+        url = uri("https://cache-redirector.jetbrains.com/maven-central")
+    }
     maven(properties.composeRepoUrl)
     google()
 }
@@ -68,7 +70,7 @@ class ComposeUberJarProperties {
         get() = typedProperty<String>(COMPOSE_VERSION_FILE_PROPERTY)
 
     val composeRepoUrl: String
-        get() = System.getenv("COMPOSE_REPO_URL") ?: "https://maven.pkg.jetbrains.space/public/p/compose/dev"
+        get() = System.getenv("COMPOSE_REPO_URL") ?: "https://packages.jetbrains.team/maven/p/cmp/dev"
 
     val composeRepoUserName: String?
         get() = System.getenv("COMPOSE_REPO_USERNAME")

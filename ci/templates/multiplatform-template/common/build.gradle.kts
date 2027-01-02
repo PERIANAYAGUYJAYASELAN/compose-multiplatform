@@ -1,22 +1,32 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 plugins {
-    id("com.android.library")
+    id("com.android.kotlin.multiplatform.library")
     kotlin("multiplatform")
     kotlin("plugin.compose")
     id("org.jetbrains.compose")
 }
 
 kotlin {
-    androidTarget()
     jvm("desktop")
+
+    android {
+        namespace = "com.myapplication.common"
+        compileSdk {
+            version = release(37) { minorApiLevel = 2 }
+        }
+        minSdk = 26
+    }
 
     sourceSets {
         named("commonMain") {
             dependencies {
-                api(compose.runtime)
-                api(compose.foundation)
-                api(compose.material)
+                api(libs.compose.runtime)
+                api(libs.compose.foundation)
+                api(libs.compose.material)
                 // Needed only for preview.
-                implementation(compose.preview)
+                implementation(libs.compose.ui.tooling.preview)
             }
         }
         named("androidMain") {
@@ -28,24 +38,8 @@ kotlin {
     }
 }
 
-android {
-    compileSdk = 35
-    namespace = "com.myapplication.common"
-
-    defaultConfig {
-        minSdk = 26
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlin {
-        jvmToolchain(17)
-    }
-    sourceSets {
-        named("main") {
-            manifest.srcFile("src/androidMain/AndroidManifest.xml")
-            res.srcDirs("src/androidMain/res")
-        }
+tasks.withType<KotlinCompile>() {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }

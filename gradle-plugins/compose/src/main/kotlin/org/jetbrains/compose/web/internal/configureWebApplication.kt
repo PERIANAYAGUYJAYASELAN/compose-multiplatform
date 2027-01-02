@@ -5,136 +5,210 @@
 
 package org.jetbrains.compose.web.internal
 
+import org.gradle.api.DefaultTask
 import org.gradle.api.Project
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.artifacts.ResolvedDependency
 import org.gradle.api.artifacts.UnresolvedDependency
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
-import org.gradle.api.provider.Provider
-import org.gradle.api.tasks.Copy
+import org.gradle.api.attributes.Attribute
+import org.gradle.api.attributes.Usage
+import org.gradle.api.file.*
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.*
 import org.gradle.language.jvm.tasks.ProcessResources
-import org.jetbrains.compose.ComposeBuildConfig
-import org.jetbrains.compose.ComposeExtension
-import org.jetbrains.compose.internal.utils.detachedComposeDependency
-import org.jetbrains.compose.internal.utils.file
+import org.gradle.work.DisableCachingByDefault
+import org.jetbrains.compose.desktop.application.internal.ComposeProperties
+import org.jetbrains.compose.desktop.application.internal.ComposeProperties.SUPPRESS_SKIKO_RUNTIME_WARNING
+import org.jetbrains.compose.internal.KOTLIN_MPP_PLUGIN_ID
+import org.jetbrains.compose.internal.mppExt
+import org.jetbrains.compose.internal.utils.joinLowerCamelCase
 import org.jetbrains.compose.internal.utils.registerTask
-import org.jetbrains.compose.web.WebExtension
-import org.jetbrains.compose.web.tasks.UnpackSkikoWasmRuntimeTask
+import org.jetbrains.compose.web.tasks.registerWebCompatibilityTask
+import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
+import org.jetbrains.kotlin.gradle.targets.js.ir.Executable
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
+import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
+import javax.inject.Inject
 
-internal fun Project.configureWeb(
-    composeExt: ComposeExtension,
-) {
-    val webExt = composeExt.extensions.getByType(WebExtension::class.java)
-
-    // here we check all dependencies (including transitive)
-    // If there is compose.ui, then skiko is required!
-    val shouldRunUnpackSkiko = project.provider {
-        webExt.targetsToConfigure(project).any { target ->
-            val compilation = target.compilations.getByName("main")
-            val compileConfiguration = compilation.compileDependencyConfigurationName
-            val runtimeConfiguration = compilation.runtimeDependencyConfigurationName
-
-            listOf(compileConfiguration, runtimeConfiguration).mapNotNull {  name ->
-                project.configurations.findByName(name)
-            }.flatMap { configuration ->
-                configuration.incoming.resolutionResult.allComponents.map { it.id }
-            }.any { identifier ->
-                if (identifier is ModuleComponentIdentifier) {
-                    identifier.group == "org.jetbrains.compose.ui" && identifier.module == "ui"
-                } else {
-                    false
-                }
-            }
+internal fun Project.configureWeb() {
+    plugins.withId(KOTLIN_MPP_PLUGIN_ID) {
+        mppExt.targets.withType(KotlinJsIrTarget::class.java).all { target ->
+            target.configureSkikoWebRuntime()
+            target.configureComposeUiTestExecutableCheck()
         }
-    }
-
-    val targets = webExt.targetsToConfigure(project)
-
-    // configure only if there is k/wasm or k/js target:
-    if (targets.isNotEmpty()) {
-        configureWebApplication(targets, project, shouldRunUnpackSkiko)
+        registerWebCompatibilityTask(mppExt)
     }
 }
 
-internal fun configureWebApplication(
-    targets: Collection<KotlinJsIrTarget>,
-    project: Project,
-    shouldRunUnpackSkiko: Provider<Boolean>
-) {
-    val skikoJsWasmRuntimeConfiguration = project.configurations.create("COMPOSE_SKIKO_JS_WASM_RUNTIME")
-    val skikoJsWasmRuntimeDependency = skikoVersionProvider(project).map { skikoVersion ->
-        project.dependencies.create("org.jetbrains.skiko:skiko-js-wasm-runtime:$skikoVersion")
-    }
-    skikoJsWasmRuntimeConfiguration.defaultDependencies {
-        it.addLater(skikoJsWasmRuntimeDependency)
-    }
+private fun KotlinJsIrTarget.configureSkikoWebRuntime() {
+    val target = this
 
-    val unpackedRuntimeDir = project.layout.buildDirectory.dir("compose/skiko-for-web-runtime")
-    val processedRuntimeDir = project.layout.buildDirectory.dir("compose/skiko-runtime-processed-wasmjs")
-    val taskName = "unpackSkikoWasmRuntime"
+    target.compilations.all { compilation ->
+        val runtimeDepsConfig = project.configurations.findByName(compilation.runtimeDependencyConfigurationName)!!
+        val skikoWebRuntimeJarFiles = project.skikoWebRuntimeJarFiles(runtimeDepsConfig)
 
-    val unpackRuntime = project.registerTask<UnpackSkikoWasmRuntimeTask>(taskName) {
-        onlyIf {
-            shouldRunUnpackSkiko.get()
+        val qualifierName = if (compilation.name == KotlinCompilation.MAIN_COMPILATION_NAME) "" else compilation.name
+        val buildDirPath = "compose/skiko-${target.name}-${if(qualifierName.isNotEmpty()) "$qualifierName-" else ""}runtime"
+        val unpackedRuntimeDir = project.layout.buildDirectory.dir(buildDirPath)
+
+        val unpackRuntime = project.registerTask<UnpackSkikoRuntimeTask>(
+            joinLowerCamelCase("unpack", qualifierName, "skikoRuntimeFor", target.name)
+        ) {
+            runtimeFiles.from(skikoWebRuntimeJarFiles)
+            outputDirectory.set(unpackedRuntimeDir)
         }
 
-        skikoRuntimeFiles = skikoJsWasmRuntimeConfiguration
-        outputDir.set(unpackedRuntimeDir)
-    }
-
-    val processSkikoRuntimeForKWasm = project.registerTask<Copy>("processSkikoRuntimeForKWasm") {
-        dependsOn(unpackRuntime)
-        from(unpackedRuntimeDir)
-        into(processedRuntimeDir)
-    }
-
-    targets.forEach { target ->
-        target.compilations.all { compilation ->
-            // `wasmTargetType` is available starting with kotlin 1.9.2x
-            if (target.wasmTargetType != null) {
-                // Kotlin/Wasm uses ES module system to depend on skiko through skiko.mjs.
-                // Further bundler could process all files by its own (both skiko.mjs and skiko.wasm) and then emits its own version.
-                // So that’s why we need to provide skiko.mjs and skiko.wasm only for webpack, but not in the final dist.
-                compilation.binaries.all {
-                    it.linkSyncTask.configure {
-                        it.dependsOn(processSkikoRuntimeForKWasm)
-                        it.from.from(processedRuntimeDir)
-                    }
-                }
-            } else {
-                // Kotlin/JS depends on Skiko through global space.
-                // Bundler cannot know anything about global externals, so that’s why we need to copy it to final dist
-                project.tasks.named(compilation.processResourcesTaskName, ProcessResources::class.java) {
-                    it.from(unpackedRuntimeDir)
+        if (target.wasmTargetType != null) {
+            // Kotlin/Wasm uses ES module system to depend on skiko through skiko.mjs.
+            // Further bundler could process all files by its own (both skiko.mjs and skiko.wasm) and then emits its own version.
+            // So that’s why we need to provide skiko.mjs and skiko.wasm only for webpack, but not in the final dist.
+            compilation.binaries.all {
+                it.linkSyncTask.configure {
                     it.dependsOn(unpackRuntime)
-                    it.exclude("META-INF")
+                    it.from.from(unpackedRuntimeDir)
                 }
             }
+        } else {
+            // Kotlin/JS depends on Skiko through global space.
+            // Bundler cannot know anything about global externals, so that’s why we need to copy it to final dist
+            project.tasks.named(compilation.processResourcesTaskName, ProcessResources::class.java) {
+                it.from(unpackedRuntimeDir)
+                it.dependsOn(unpackRuntime)
+                it.exclude("META-INF")
+            }
         }
+    }
+}
+
+@CacheableTask
+internal abstract class UnpackSkikoRuntimeTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val runtimeFiles: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @get:Inject
+    abstract val archiveOperations: ArchiveOperations
+
+    @get:Inject
+    abstract val fileSystemOperations: FileSystemOperations
+
+    @TaskAction
+    fun unpack() {
+        fileSystemOperations.copy {
+            it.from(runtimeFiles.files.map(archiveOperations::zipTree))
+            it.into(outputDirectory)
+            it.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        }
+    }
+}
+
+private fun Project.skikoWebRuntimeJarFiles(runtimeDepsConfig: Configuration) =
+    runtimeDepsConfig.incoming.artifactView { view ->
+        @Suppress("UnstableApiUsage")
+        view.withVariantReselection()
+
+        view.componentFilter { component ->
+            component is ModuleComponentIdentifier && component.group == SKIKO_GROUP
+        }
+
+        view.attributes { attributes ->
+            runtimeDepsConfig.attributes.keySet().forEach { key ->
+                @Suppress("UNCHECKED_CAST")
+                attributes.attribute(
+                    key as Attribute<Any>,
+                    runtimeDepsConfig.attributes.getAttribute(key) as Any
+                )
+            }
+            attributes.attribute(
+                Usage.USAGE_ATTRIBUTE,
+                objects.named(Usage::class.java, "skiko-runtime")
+            )
+        }
+    }.files
+
+private fun KotlinJsIrTarget.configureComposeUiTestExecutableCheck() {
+    val target = this
+    val titledTargetName = target.name.replaceFirstChar { it.titlecase() }
+    val checkTask = project.registerTask<CheckComposeUiTestExecutableTask>(
+        "checkComposeUiTestConfigurationFor$titledTargetName"
+    ) {
+        targetName.set(target.name)
+        enabled = !ComposeProperties.suppressSkikoRuntimeWarning(project.providers).get()
+        // Computed lazily, after all `afterEvaluate`s: `binaries.executable()` may be declared
+        // after this plugin runs, so the binaries set can still be empty here. Reading these
+        // through providers (instead of in the task action) also keeps the task free of
+        // Project/target references, so it stays compatible with the configuration cache.
+        testDependsOnSkiko.set(project.provider { project.testCompilationDependsOnSkiko(target) })
+        hasExecutableBinary.set(
+            project.provider { target.binaries.withType(Executable::class.java).isNotEmpty() }
+        )
+    }
+
+    project.tasks.withType(KotlinJsTest::class.java).configureEach { testTask ->
+        val compilation = testTask.compilation
+        // Browser test tasks (Karma) are named "<target>BrowserTest"; node tests don't run Compose UI.
+        if (compilation.target == target &&
+            compilation.compilationName == KotlinCompilation.TEST_COMPILATION_NAME &&
+            testTask.name.endsWith("BrowserTest")
+        ) {
+            testTask.dependsOn(checkTask)
+        }
+    }
+}
+
+/**
+ * Warns when browser tests may fail to load Skiko without `binaries.executable()`.
+ * A dependency on Skiko does not mean the tests use it, so this must not fail the build.
+ */
+@DisableCachingByDefault(because = "Not worth caching: only validates the configuration")
+internal abstract class CheckComposeUiTestExecutableTask : DefaultTask() {
+    @get:Input
+    abstract val targetName: Property<String>
+
+    @get:Input
+    abstract val testDependsOnSkiko: Property<Boolean>
+
+    @get:Input
+    abstract val hasExecutableBinary: Property<Boolean>
+
+    @TaskAction
+    fun check() {
+        if (!hasExecutableBinary.get() && testDependsOnSkiko.get()) {
+            val target = targetName.get()
+            logger.warn(
+                "The '$target' test compilation depends on Skiko, but no executable binary is declared. " +
+                        "Tests that use Compose UI or Skiko may fail to initialize the Skiko runtime. " +
+                        "If you encounter such failures, add `binaries.executable()` to the '$target' target. " +
+                        "See https://youtrack.jetbrains.com/issue/CMP-4906. " +
+                        "To suppress this warning, set `$SUPPRESS_SKIKO_RUNTIME_WARNING=true` in gradle.properties."
+            )
+        }
+    }
+}
+
+private fun Project.testCompilationDependsOnSkiko(target: KotlinJsIrTarget): Boolean {
+    val testCompilation = target.compilations.findByName(KotlinCompilation.TEST_COMPILATION_NAME)
+        ?: return false
+    return listOf(
+        testCompilation.compileDependencyConfigurationName, testCompilation.runtimeDependencyConfigurationName
+    ).mapNotNull { name ->
+        configurations.findByName(name)
+    }.any { configuration ->
+        configuration.allDependenciesDescriptors.any(::isSkikoDependency)
     }
 }
 
 private const val SKIKO_GROUP = "org.jetbrains.skiko"
 
-private fun skikoVersionProvider(project: Project): Provider<String> {
-    val composeVersion = ComposeBuildConfig.composeVersion
-    val configurationWithSkiko = project.detachedComposeDependency(
-        artifactId = "ui-graphics",
-        groupId = "org.jetbrains.compose.ui"
-    )
-    return project.provider {
-        val skikoDependency = configurationWithSkiko.allDependenciesDescriptors.firstOrNull(::isSkikoDependency)
-        skikoDependency?.version
-            ?: error("Cannot determine the version of Skiko for Compose '$composeVersion'")
-    }
-}
-
 private fun isSkikoDependency(dep: DependencyDescriptor): Boolean =
     dep.group == SKIKO_GROUP && dep.version != null
 
 private val Configuration.allDependenciesDescriptors: Sequence<DependencyDescriptor>
-    get() = with (resolvedConfiguration.lenientConfiguration) {
+    get() = with(resolvedConfiguration.lenientConfiguration) {
         allModuleDependencies.asSequence().map { ResolvedDependencyDescriptor(it) } +
                 unresolvedModuleDependencies.asSequence().map { UnresolvedDependencyDescriptor(it) }
     }

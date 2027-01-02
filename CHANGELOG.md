@@ -1,3 +1,3222 @@
+# 1.14.0-alpha01 (December 2026)
+
+_Changes since 1.13.0_
+
+## Highlights
+
+### iOS
+
+- _(prerelease fix)_ Native Text Input is enabled by default for all text fields in alpha builds: the flag `IosComposeUiTextFlags.isNativeTextInputEnabled` defaults to `true` in alpha builds and to `false` in beta and release builds [#3603](https://github.com/JetBrains/compose-multiplatform-core/pull/3603)
+
+## Breaking Changes
+
+### iOS
+
+- Raise the minimum deployment target from iOS 14 to iOS 15 [#3506](https://github.com/JetBrains/compose-multiplatform-core/pull/3506)
+
+## Migration Notes
+
+### Multiple Platforms
+
+- Updated `atomicfu` from 0.28.0 to 0.33.0. Projects using `atomicfu` will automatically use the updated version. See the [changelog](https://github.com/Kotlin/kotlinx-atomicfu/compare/0.28.0...0.33.0) for details [#3511](https://github.com/JetBrains/compose-multiplatform-core/pull/3511)
+
+### Desktop
+
+- `SwingPanel` overload that takes a `background` parameter is no longer available. Set the background manually in the `factory` method instead [#3637](https://github.com/JetBrains/compose-multiplatform-core/pull/3637)
+- `ComposePanel.redispatchUnconsumedMouseWheelEvents` is no longer experimental [#3638](https://github.com/JetBrains/compose-multiplatform-core/pull/3638)
+
+### Web
+
+- Previously, the accessibility (a11y) tree was enabled eagerly. With this update, it is enabled only upon explicit user activation via a visually hidden button exposed to screen readers (such as VoiceOver or TalkBack) [#3612](https://github.com/JetBrains/compose-multiplatform-core/pull/3612)
+
+### Android
+
+- Projects with Android target require AGP 9.4, Gradle 9.6 and the latest IntelliJ IDEA 2026.3.1 (or Android Studio Quail 4 | 2026.1.4 Patch 1) [#3649](https://github.com/JetBrains/compose-multiplatform-core/pull/3649)
+
+### Navigation
+
+- watchOS arm32 is no longer supported or published [#3649](https://github.com/JetBrains/compose-multiplatform-core/pull/3649)
+
+## Features
+
+### iOS
+
+- Support AutoFill and save login and password in text fields [#3655](https://github.com/JetBrains/compose-multiplatform-core/pull/3655)
+- Accessibility: material3 components such as `TimePicker`, `ExposedDropdownMenu`, `FloatingToolbar` and tooltips now adapt their behavior when an accessibility feature (e.g. VoiceOver) is active [#3690](https://github.com/JetBrains/compose-multiplatform-core/pull/3690)
+
+### Desktop
+
+- _(prerelease fix)_ Bump Compose Hot Reload to [1.4.0-alpha01](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.4.0-alpha01) with experimental Android support [#5822](https://github.com/JetBrains/compose-multiplatform/pull/5822)
+
+### Resources
+
+- Support non-first device languages [#5759](https://github.com/JetBrains/compose-multiplatform/pull/5759)
+
+### Gradle Plugin
+
+- Added experimental support for selecting the Skia Graphite rendering backend on iOS through `compose.ios.renderingBackend`. Ganesh remains the default [#5803](https://github.com/JetBrains/compose-multiplatform/pull/5803)
+
+## Fixes
+
+### Multiple Platforms
+
+- `withTimeout` and `withTimeoutOrNull` in a composition will now execute in the correct coroutine context. In tests, it will use the test dispatcher with simulated clock rather than the `Default` dispatcher with wall clock [#3550](https://github.com/JetBrains/compose-multiplatform-core/pull/3550)
+- Release the temporary Skia Canvas allocated in `Image.toBitmap()` immediately, without waiting for the garbage collector on all platforms except Web [#3591](https://github.com/JetBrains/compose-multiplatform-core/pull/3591)
+- Fixed the cursor metrics difference between empty and non-empty string [#3405](https://github.com/JetBrains/compose-multiplatform-core/pull/3405)
+- `ShaderBrush` is now applied to the whole text instead of each paragraph individually [#3630](https://github.com/JetBrains/compose-multiplatform-core/pull/3630)
+- Text decoration color should now match the text color after it changes [#3648](https://github.com/JetBrains/compose-multiplatform-core/pull/3648)
+- Drawing text now uses the regional glyph forms for CJK characters set by `localeList` in `TextStyle` and `SpanStyle` [#3646](https://github.com/JetBrains/compose-multiplatform-core/pull/3646)
+- The implementation of `isClearFocusOnMouseDownEnabled` now works per-layer. Clicking a popup, for example, will no longer clear focus from the main layer [#3656](https://github.com/JetBrains/compose-multiplatform-core/pull/3656)
+- `PathIterator` now converts conics to quadratics when `ConicEvaluation.AsQuadratics` is requested, as on Android [#3661](https://github.com/JetBrains/compose-multiplatform-core/pull/3661)
+- Fixed `PathHitTester` crash on oval paths [#3661](https://github.com/JetBrains/compose-multiplatform-core/pull/3661)
+- Fixed `Path.toSvg()` omitting conics (ovals, arcs and rounded corners) [#3661](https://github.com/JetBrains/compose-multiplatform-core/pull/3661)
+- Fixed text position offsets when `AnnotatedString` includes inline content with alternate text longer than 1 character. This fixes `SelectionContainer` selection of such text and also positioning of `LinkAnnotation` nodes in the text layout [#3679](https://github.com/JetBrains/compose-multiplatform-core/pull/3679)
+- Fixed bullets not drawn when text is painted with a brush and unspecified alpha [#3681](https://github.com/JetBrains/compose-multiplatform-core/pull/3681)
+- Fixed a possible case of a node receiving a pointer `Exit` event without a corresponding `Enter` [#3714](https://github.com/JetBrains/compose-multiplatform-core/pull/3714)
+- When a bullet is drawn with the text's shader, fix the shader's size and offset to match the text [#3708](https://github.com/JetBrains/compose-multiplatform-core/pull/3708)
+- When a bullet is drawn with the color of the surrounding text, use the color's alpha to draw the bullet too [#3709](https://github.com/JetBrains/compose-multiplatform-core/pull/3709)
+
+### iOS
+
+- Fix issue where fling velocity is calculated incorrectly when scrollable node moves [#3505](https://github.com/JetBrains/compose-multiplatform-core/pull/3505)
+- Native Text Input. Fix issues in which context menu was not showing after a long press [#3524](https://github.com/JetBrains/compose-multiplatform-core/pull/3524)
+- Fix the main thread waking up on every display frame after the accessibility tree was read (by VoiceOver, Voice Control or UI tests) while the screen does not change [#3539](https://github.com/JetBrains/compose-multiplatform-core/pull/3539)
+- Fix issue where unbound compose content can be pushed up when keyboard appears [#3559](https://github.com/JetBrains/compose-multiplatform-core/pull/3559)
+- Fix text suggestion replacements for Native Text Input [#3565](https://github.com/JetBrains/compose-multiplatform-core/pull/3565)
+- Fix selection for transformed text with Native Text Input [#3526](https://github.com/JetBrains/compose-multiplatform-core/pull/3526)
+- Release the GPU memory a closed `Dialog` keeps when the application receives a memory warning [#3555](https://github.com/JetBrains/compose-multiplatform-core/pull/3555)
+- Fix incorrect bottom IME insets with floating, undocked, and split keyboards on iPad [#3576](https://github.com/JetBrains/compose-multiplatform-core/pull/3576)
+- Fix bottom IME insets that could remain above the screen bottom after the keyboard is dismissed on iPad [#3576](https://github.com/JetBrains/compose-multiplatform-core/pull/3576)
+- `SecureTextField` and `BasicSecureTextField` no longer expose the password to VoiceOver [#3613](https://github.com/JetBrains/compose-multiplatform-core/pull/3613)
+- Fix layers disappearing after dismissing a view controller presented from them [#3610](https://github.com/JetBrains/compose-multiplatform-core/pull/3610)
+- Fix composing text indication for Native Text Input [#3569](https://github.com/JetBrains/compose-multiplatform-core/pull/3569)
+- Fix text autocorrection when moving selection [#3632](https://github.com/JetBrains/compose-multiplatform-core/pull/3632)
+- Fix popup positioning for text fields restricted with `IntrinsicSize.Min` and text field that uses `Modifier.alignByBaseline()` [#3621](https://github.com/JetBrains/compose-multiplatform-core/pull/3621)
+- Fix taps on decoration views for Native Text Input [#3530](https://github.com/JetBrains/compose-multiplatform-core/pull/3530)
+- VoiceOver now announces components with Tab semantics correctly [#3663](https://github.com/JetBrains/compose-multiplatform-core/pull/3663)
+- `Modifier.semantics { error(...) }` is now announced by VoiceOver on iOS [#3665](https://github.com/JetBrains/compose-multiplatform-core/pull/3665)
+- Fix main thread freeze up to 1 second with parallel rendering on iOS [#3633](https://github.com/JetBrains/compose-multiplatform-core/pull/3633)
+- Prevent taps that dismiss a UIKit menu from clicking the Compose content underneath [#3689](https://github.com/JetBrains/compose-multiplatform-core/pull/3689)
+- Fix handling of reversed text ranges in iOS text input [#3694](https://github.com/JetBrains/compose-multiplatform-core/pull/3694)
+- Fixed predictive back gestures jumping or stalling when an offset popup is displayed [#3699](https://github.com/JetBrains/compose-multiplatform-core/pull/3699)
+- Fixed text magnifier positioning when a custom density is provided [#3700](https://github.com/JetBrains/compose-multiplatform-core/pull/3700)
+- Fix the iOS text-field edit menu staying visible or reappearing when typing immediately after a long press with native text input enabled [#3692](https://github.com/JetBrains/compose-multiplatform-core/pull/3692)
+- Fixed `UIKitView` clipping the right edge of native controls such as `UISwitch` [#3696](https://github.com/JetBrains/compose-multiplatform-core/pull/3696)
+- Fixed overscroll consuming scroll delta instead of passing it on to nested scroll first [#3711](https://github.com/JetBrains/compose-multiplatform-core/pull/3711)
+
+### Desktop
+
+- Fixed desktop a11y removing the last character on insert, delete and replace actions [#3548](https://github.com/JetBrains/compose-multiplatform-core/pull/3548)
+- Added a "Select All" item in the context menu for `SelectionContainer` when `ComposeFoundationFlags.isNewContextMenuEnabled` is set to `false` [#3615](https://github.com/JetBrains/compose-multiplatform-core/pull/3615)
+- Fix a change to a font's `variationSettings` sometimes being ignored [#3620](https://github.com/JetBrains/compose-multiplatform-core/pull/3620)
+- Work around X11 touchscreen `MOUSE_RELEASED` and `MOUSE_WHEEL` events carrying `BUTTON1_DOWN_MASK` so touch taps and scrolls work properly [#3120](https://github.com/JetBrains/compose-multiplatform-core/pull/3120)
+- Implemented accessibility for `LinkAnnotation`s [#3677](https://github.com/JetBrains/compose-multiplatform-core/pull/3677)
+- Fix crash when trying to paste from or get the contents of a busy clipboard [#3685](https://github.com/JetBrains/compose-multiplatform-core/pull/3685)
+- Removed unused and deprecated `ascProvider` property from macOS notarization settings [#5810](https://github.com/JetBrains/compose-multiplatform/pull/5810)
+- Fix signing on macOS when used together with AOT modes that require a training run [#5811](https://github.com/JetBrains/compose-multiplatform/pull/5811)
+- Fixed app signing when used together with file assocations [#5812](https://github.com/JetBrains/compose-multiplatform/pull/5812)
+- Fix .dmg packaging with AOT modes requiring a training run [#5814](https://github.com/JetBrains/compose-multiplatform/pull/5814)
+- [macOS] Fixed pkg packaging with `appStore = true` [#5817](https://github.com/JetBrains/compose-multiplatform/pull/5817)
+
+### Web
+
+- Fix overlapping text toolbars when multiple `SelectionContainer`s are composed [#3509](https://github.com/JetBrains/compose-multiplatform-core/pull/3509)
+- Implement previously stubbed `UiMediaScope` interface for web [#3525](https://github.com/JetBrains/compose-multiplatform-core/pull/3525)
+- Ensure `InputMode` value is updated to `Keyboard` when the viewport container receives supported key input [#3560](https://github.com/JetBrains/compose-multiplatform-core/pull/3560)
+- Fixed accessibility focus loss after navigation in Compose Multiplatform for web [#3605](https://github.com/JetBrains/compose-multiplatform-core/pull/3605)
+- Fixed accessibility reading order on web to follow visual layout while respecting traversal groups [#3602](https://github.com/JetBrains/compose-multiplatform-core/pull/3602)
+- Improve web startup time by avoiding a redundant webgl context check [#3634](https://github.com/JetBrains/compose-multiplatform-core/pull/3634)
+- Fix material3 `DatePicker` incorrect timezone [#3688](https://github.com/JetBrains/compose-multiplatform-core/pull/3688)
+- Selecting an autocorrect suggestion replaces the word as expected in Safari on iOS [#3693](https://github.com/JetBrains/compose-multiplatform-core/pull/3693)
+
+### Resources
+
+- Fix an exception when reading empty resource files or partial reads that return no data on iOS and macOS [#5790](https://github.com/JetBrains/compose-multiplatform/pull/5790)
+- Fixed a deadlock when loading resources on Android in an active unconfined coroutine event loop [#5820](https://github.com/JetBrains/compose-multiplatform/pull/5820)
+
+### Gradle Plugin
+
+- Don't fail JS tests when an executable binary is not declared [#5772](https://github.com/JetBrains/compose-multiplatform/pull/5772)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.14.0-alpha01`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.14.0-alpha01` | [Runtime 1.14.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.14.0-alpha02) |
+| UI | `org.jetbrains.compose.ui:ui*:1.14.0-alpha01` | [UI 1.14.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.14.0-alpha02) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.14.0-alpha01` | [Foundation 1.14.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.14.0-alpha02) |
+| Material | `org.jetbrains.compose.material:material*:1.14.0-alpha01` | [Material 1.14.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-material#1.14.0-alpha02) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.14.0-alpha01` | [Material3 1.6.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.6.0-alpha02) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.4.0-alpha01` | [Material3 Adaptive 1.4.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.4.0-alpha03) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0` | [Navigation 2.10.0](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.3.0-alpha01` | [Navigation3 1.3.0-alpha06](https://developer.android.com/jetpack/androidx/releases/navigation3#1.3.0-alpha06) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.13.0 (December 2026)
+
+_Changes since 1.12.2_
+
+## Highlights
+
+### Desktop
+
+- Implemented support for [AppCDS](https://dev.java/learn/jvm/cds-appcds/) and [AOT](https://openjdk.org/jeps/514), which can significantly speed up application startup [#5644](https://github.com/JetBrains/compose-multiplatform/pull/5644)
+
+### Web
+
+- `ComposeViewportConfiguration` is no longer experimental [#3300](https://github.com/JetBrains/compose-multiplatform-core/pull/3300)
+- `preloadFont`, `preloadImageBitmap`, `preloadImageVector` are no longer experimental [#5711](https://github.com/JetBrains/compose-multiplatform/pull/5711)
+
+## Breaking Changes
+
+### Gradle Plugin
+
+- Deleted deprecated Compose Gradle Plugin API: `compose.web.targets(...)` [#5685](https://github.com/JetBrains/compose-multiplatform/pull/5685)
+
+## Migration Notes
+
+### Multiple Platforms
+
+- Skottie is no longer included in the Skiko core binary and is no longer bundled with Compose Multiplatform. To continue using Skottie, add `org.jetbrains.skiko:skiko-skottie` to `commonMain`. If your project targets desktop, also add `org.jetbrains.skiko:skiko-skottie-awt-runtime-all` to `desktopMain` [#3234](https://github.com/JetBrains/compose-multiplatform-core/pull/3234)
+- Removed `ComposeUiFlags.useLegacyRenderNodeLayers` flag used to revert legacy (pre 1.8) render node layers for cases without `androidx.compose.ui.graphics.layer.GraphicsLayer` [#3213](https://github.com/JetBrains/compose-multiplatform-core/pull/3213)
+- Kotlin version has been upgraded to 2.4.20. The minimal supported Kotlin version for k/native is 2.4.0, for k/js and k/wasm is 2.4.20 [#3426](https://github.com/JetBrains/compose-multiplatform-core/pull/3426)
+
+### Desktop
+
+- Renamed `AlignedToScreen` to `AlignedToScreenAvailableBounds` and `CenteredOnScreen` to `CenteredInScreenBounds` to clarify their behavior.  `CenteredInScreenBounds` now actually centers on the screen (ignoring insets) [#3291](https://github.com/JetBrains/compose-multiplatform-core/pull/3291)
+- Libraries using experimental `DragAndDropTransferAction` must be recompiled because of a binary incompatible change [#3413](https://github.com/JetBrains/compose-multiplatform-core/pull/3413)
+- JRE fonts are now stripped from the distributable by default. If you need them, use `stripJreFonts = false` in the `nativeDistributions` section of your Gradle build file [#5706](https://github.com/JetBrains/compose-multiplatform/pull/5706)
+
+### Android
+
+- The minimum supported SDK is raised to 24 [#3351](https://github.com/JetBrains/compose-multiplatform-core/pull/3351)
+- `compileSdk` 37.1 is required [#5719](https://github.com/JetBrains/compose-multiplatform/pull/5719)
+
+  ```
+  compileSdk {
+      version = release(37) { minorApiLevel = 1 }
+  }
+  ```
+
+## Features
+
+### HTML library
+
+- Add `StyleScope.inset` extension functions [#5194](https://github.com/JetBrains/compose-multiplatform/pull/5194)
+
+### Multiple Platforms
+
+- Add support for `mediaQuery` calls which allows to modify Composables depending on device characteristics [#3339](https://github.com/JetBrains/compose-multiplatform-core/pull/3339)
+- Remove `ComposeUiFlags.areWindowInsetsRulersEnabled` in favor of `WindowInsetsRulers.disable()` [#3211](https://github.com/JetBrains/compose-multiplatform-core/pull/3211)
+- Support for rendering `Bullet` annotations in `AnnotatedString` [#3400](https://github.com/JetBrains/compose-multiplatform-core/pull/3400)
+
+### iOS
+
+- Use `UIView` layout and draw phases to run corresponding operation for Compose containers [#3212](https://github.com/JetBrains/compose-multiplatform-core/pull/3212)
+- Added possibility to configure `spellCheckingType` for textfields with `usingNativeTextInput = true` via `PlatformImeOptions` [#3305](https://github.com/JetBrains/compose-multiplatform-core/pull/3305)
+- Support iOS Dynamic Type font scaling based on accessibility settings [#3306](https://github.com/JetBrains/compose-multiplatform-core/pull/3306)
+- Support preferred-size reporting for Compose hosting views (ComposeHostingView / ComposeHostingViewController) embedded in UIKit or SwiftUI through `sizeThatFits` proposals. Keep the default `ComposeContainerConfiguration.preferredSizeReportingStrategy = PreferredSizeReportingStrategy.SizeThatFits`, for UIKit and SwiftUI on iOS 16 and later. For SwiftUI on iOS < 16, use `PreferredSizeReportingStrategy.IntrinsicContentSize` [#2984](https://github.com/JetBrains/compose-multiplatform-core/pull/2984)
+- Added trackpad pan and pinch gesture support [#3015](https://github.com/JetBrains/compose-multiplatform-core/pull/3015)
+- Promote the `ComposeUIView()` factory functions and their `ComposeUIViewConfiguration` to stable API [#3373](https://github.com/JetBrains/compose-multiplatform-core/pull/3373)
+- Add `UIKitInteropSafeAreaInsetsPolicy` and `safeAreaInsetsPolicy` to `UIKitInteropProperties`. The policy controls the safe-area insets exposed to an embedded UIKit component [#3490](https://github.com/JetBrains/compose-multiplatform-core/pull/3490)
+
+### Desktop
+
+- Added a new `WindowPositionProvider.CenteredInScreenBounds(DpOffset)` function that centers on the screen [#3291](https://github.com/JetBrains/compose-multiplatform-core/pull/3291)
+- Disabled Swing double buffering to reduce memory footprint [#3336](https://github.com/JetBrains/compose-multiplatform-core/pull/3336)
+- `ComposePanel` with `RenderSettings.SwingGraphics` - pace with the display refresh rate. Disabled by default. To enable, use this: [#3498](https://github.com/JetBrains/compose-multiplatform-core/pull/3498)
+
+  ```
+  System.setProperty("skiko.swing.frame.pacing", "true")
+  // Optional, use system timer signals additionally to vsync display signals. Less precise, but might be needed for Linux systems
+  // System.setProperty("skiko.swing.frame.pacing.forceTimer", "true") 
+  ```
+- Update bundled Compose Hot Reload version to [1.3.0](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.3.0) that enables advanced error recovery [#5802](https://github.com/JetBrains/compose-multiplatform/pull/5802)
+
+### Web
+
+- Added prefetching of `LazyLayout` items during browser idle times [#2928](https://github.com/JetBrains/compose-multiplatform-core/pull/2928)
+- Added support for system window insets on Web. Practical usage remains severely limited by browser support. [#3202](https://github.com/JetBrains/compose-multiplatform-core/pull/3202)
+- Added support to LazyLayouts to run some work without blocking current frame's painting [#2929](https://github.com/JetBrains/compose-multiplatform-core/pull/2929)
+- Disposing Compose application automatically if parent container is destroyed [#3242](https://github.com/JetBrains/compose-multiplatform-core/pull/3242)
+- Deprecate `PointerIcon.Companion.fromKeyword` and introduce equivalent `PointerIcon` helper function instead [#3287](https://github.com/JetBrains/compose-multiplatform-core/pull/3287)
+- Add experimental API to render WebGL textures [#3323](https://github.com/JetBrains/compose-multiplatform-core/pull/3323)
+
+### Resources
+
+- New API for awaiting asynchronous Compose resource loads: `awaitPendingResourceStateLoads()` [#5720](https://github.com/JetBrains/compose-multiplatform/pull/5720)
+
+### Gradle Plugin
+
+- Allow excluding libraries from the dependency compatibility check via `compose { dependencyCompatibility { } }` extension [#5694](https://github.com/JetBrains/compose-multiplatform/pull/5694)
+
+## Fixes
+
+### Multiple Platforms
+
+- Fixes that `GraphicsLayer` with `CompositingStrategy.ModulateAlpha` does not apply `alpha` value without extra invalidation [#3204](https://github.com/JetBrains/compose-multiplatform-core/pull/3204)
+- Fixed an issue in `runComposeUiTest` V2 when input events required `waitForIdle` to be processed [#3302](https://github.com/JetBrains/compose-multiplatform-core/pull/3302)
+- Dragging to select text will now automatically scroll the contents of a `SelectionContainer` when dragging to outside the container, without the need to jiggle the mouse/pointer [#3390](https://github.com/JetBrains/compose-multiplatform-core/pull/3390)
+- Performance improvement: removed stack trace allocation when internal coroutines are cancelled on a hot path [#3411](https://github.com/JetBrains/compose-multiplatform-core/pull/3411)
+- Detect stale resolved fonts in Skia paragraph intrinsics to better handle async font resolution updates [#2789](https://github.com/JetBrains/compose-multiplatform-core/pull/2789)
+- Propagate font resolution callbacks through paragraph building and layout layers
+- Fixed text with `textIndent` wrapping unexpectedly: the indentation is now included into the paragraph's intrinsic width [#3400](https://github.com/JetBrains/compose-multiplatform-core/pull/3400)
+- Fixed `TextAutoSize` not shrinking text with ellipsis overflow on Skiko targets [#3489](https://github.com/JetBrains/compose-multiplatform-core/pull/3489)
+- Fix `Stroke(join = StrokeJoin.Round)` and `Stroke(miter = 0f)` being ignored; the default `Paint()` stroke join, miter limit and filter quality now match Android (`Miter`, `4f`, `Low`) [#3528](https://github.com/JetBrains/compose-multiplatform-core/pull/3528)
+- Fix a text style without an explicit `fontSynthesis` being resolved twice in the font resolver cache on desktop, iOS and web [#3556](https://github.com/JetBrains/compose-multiplatform-core/pull/3556)
+- Fixed a memory leak in font state tracking during repeated text measurements, such as when animating container width [#3556](https://github.com/JetBrains/compose-multiplatform-core/pull/3556)
+- Fixed crash when `measureAndLayout` on one `RootNodeOwner` disposes another, such as removing a popup or tooltip in a `BoxWithConstraints` [#3566](https://github.com/JetBrains/compose-multiplatform-core/pull/3566)
+
+### iOS
+
+- Fixed UIKit keyboard animation curve handling by converting `UIKeyboardAnimationCurveUserInfoKey` values to `UIViewAnimationOptions` [#3183](https://github.com/JetBrains/compose-multiplatform-core/pull/3183)
+- Fix `BasicTextField` focus handoff between nested Compose iOS scenes [#3203](https://github.com/JetBrains/compose-multiplatform-core/pull/3203)
+- Fixed the floating cursor no longer responding horizontally after a very quick swipe on iOS [#3224](https://github.com/JetBrains/compose-multiplatform-core/pull/3224)
+- Fixed the caret not snapping to the nearest word boundary when tapping inside a word in an unfocused `BasicTextField(TextFieldValue)` [#3229](https://github.com/JetBrains/compose-multiplatform-core/pull/3229)
+- Fixed the context menu appearing incorrectly after a tap in `BasicTextField(TextFieldValue)` and `BasicTextField(TextFieldState)` [#3229](https://github.com/JetBrains/compose-multiplatform-core/pull/3229)
+- `KeyboardOptions.autoCorrectEnabled = false` now disables spell checking too (in addition to iOS autocorrection) in textfields with `usingNativeTextInput = true` [#3305](https://github.com/JetBrains/compose-multiplatform-core/pull/3305)
+- Fix an issue where back-swipe progress could exceed its maximum when a gesture moved beyond the window bounds [#3337](https://github.com/JetBrains/compose-multiplatform-core/pull/3337)
+- Fixed the system "Bold Text" accessibility setting not being applied to CJK characters when using `FontFamily.Default` [#3325](https://github.com/JetBrains/compose-multiplatform-core/pull/3325)
+- Default Navigation3 push and pop transitions now follow the layout direction: in RTL layouts a push enters from the left edge and a pop reveals the previous entry from the right edge, matching native `UINavigationController` behavior [#3346](https://github.com/JetBrains/compose-multiplatform-core/pull/3346)
+- Fixed the `TextField` caret jumping to a later whitespace when tapping CJK punctuation [#3342](https://github.com/JetBrains/compose-multiplatform-core/pull/3342)
+- A focused text field now applies changed IME options without refocusing it [#3304](https://github.com/JetBrains/compose-multiplatform-core/pull/3304)
+- Fix position of Numeric popup-like keyboard on iPad [#3372](https://github.com/JetBrains/compose-multiplatform-core/pull/3372)
+- Fix the issue where the context menu remains visible when the corresponding SelectionContainer hides [#3379](https://github.com/JetBrains/compose-multiplatform-core/pull/3379)
+- Fix a crash when reopening a `DropdownMenu` after device rotation [#3423](https://github.com/JetBrains/compose-multiplatform-core/pull/3423)
+- Fix the focused text field being covered by the keyboard after device rotation [#3407](https://github.com/JetBrains/compose-multiplatform-core/pull/3407)
+- Fix incorrect keyboard insets after Compose view geometry changes [#3407](https://github.com/JetBrains/compose-multiplatform-core/pull/3407)
+- Align overscroll snapping animation with iOS animation [#3432](https://github.com/JetBrains/compose-multiplatform-core/pull/3432)
+- Fix toggleable state announcement and match it with the native `UISwitch` / `Toggle` [#3445](https://github.com/JetBrains/compose-multiplatform-core/pull/3445)
+- Fix incorrect `UIStepper` positioning in interop views that overlap UIKit safe areas [#3490](https://github.com/JetBrains/compose-multiplatform-core/pull/3490)
+- Fix a crash when text in a text field is selected right to left in an iOS app running on a Mac [#3504](https://github.com/JetBrains/compose-multiplatform-core/pull/3504)
+- Fix possible deadlocks between native calls and GC in Skiko [#3531](https://github.com/JetBrains/compose-multiplatform-core/pull/3531)
+- Fixed an issue where Compose content ignores the Reduce Motion accessibility setting [#3545](https://github.com/JetBrains/compose-multiplatform-core/pull/3545)
+- Fixes Writing Tools menu for text inputs [#3546](https://github.com/JetBrains/compose-multiplatform-core/pull/3546)
+- Fix extra main-thread work on every frame: the Compose view no longer gets a full-screen CPU bitmap allocated and cleared before each draw [#3584](https://github.com/JetBrains/compose-multiplatform-core/pull/3584)
+- Fix crash caused by `flush()` reentrancy that may occur when a new platform layer is created inside a pointer event handler [#3597](https://github.com/JetBrains/compose-multiplatform-core/pull/3597)
+
+### Desktop
+
+- Made window resizing smooth on macOS when using Metal (the default renderer). To enable the fix, set the system property `skiko.rendering.macos.metalSynchronousLiveResize` to `true`. This will eventually become the default [#3261](https://github.com/JetBrains/compose-multiplatform-core/pull/3261)
+- [macOS] Fixed the behavior of `Ctrl+f/b` in text fields (it was reversed) [#3294](https://github.com/JetBrains/compose-multiplatform-core/pull/3294)
+- Fixed an issue that caused a background flash when a window was shown for the first time [#3299](https://github.com/JetBrains/compose-multiplatform-core/pull/3299)
+- Made window resizing smooth on Windows when using Direct3D (the default renderer). To enable the fix, set the system property `skiko.rendering.windows.direct3DSynchronousLiveResize` to `true`. This will eventually become the default [#3299](https://github.com/JetBrains/compose-multiplatform-core/pull/3299)
+- Fixed potential crash when the accessibility subsystem processes `focusLost` [#3361](https://github.com/JetBrains/compose-multiplatform-core/pull/3361)
+- Fix crash when trying to set the content of an unavailable/busy clipboard [#3364](https://github.com/JetBrains/compose-multiplatform-core/pull/3364)
+- `LocalAwtWindow` now provides the correct value after re-attaching `ComposePanel` to a new window [#3570](https://github.com/JetBrains/compose-multiplatform-core/pull/3570)
+- Fixed SVG rasterization caching to properly reuse cached bitmap unless size changes [#5639](https://github.com/JetBrains/compose-multiplatform/pull/5639)
+
+### Web
+
+- Show a meaningful message instead of an obscure app crash when the browser or device doesn't support WebGL2 [#3222](https://github.com/JetBrains/compose-multiplatform-core/pull/3222)
+- Fix fast deletion in mobile browsers on iOS when using the Traditional Chinese Cangjie keyboard [#3167](https://github.com/JetBrains/compose-multiplatform-core/pull/3167)
+- Fix fast deletion of text containing emojis in mobile browsers on iOS [#3167](https://github.com/JetBrains/compose-multiplatform-core/pull/3167)
+- Introduce a fallback locale and handle malformed language tags [#3241](https://github.com/JetBrains/compose-multiplatform-core/pull/3241)
+- Ensure canvas retains focus after backing HTML input removal [#3246](https://github.com/JetBrains/compose-multiplatform-core/pull/3246)
+- Fix cursor control using spacebar sliding gesture in Firefox mobile [#3273](https://github.com/JetBrains/compose-multiplatform-core/pull/3273)
+- Fix Tab focus order with interop elements [#3249](https://github.com/JetBrains/compose-multiplatform-core/pull/3249)
+- Fixed outer `HorizontalPager` stealing the touch gesture from a nested `HorizontalPager` during a slow drag [#3293](https://github.com/JetBrains/compose-multiplatform-core/pull/3293)
+- Fix blurred UI when zooming [#3303](https://github.com/JetBrains/compose-multiplatform-core/pull/3303)
+- Support `SemanticProperties.disabled` in Compose Web a11y [#3308](https://github.com/JetBrains/compose-multiplatform-core/pull/3308)
+- Fix incorrect a11y tree state after opening and closing a popup or dialog [#3298](https://github.com/JetBrains/compose-multiplatform-core/pull/3298)
+- Fixed `1nMakeRasterN32Premul is not defined` when running `runComposeUiTest` with JS [#3316](https://github.com/JetBrains/compose-multiplatform-core/pull/3316)
+- Support `LinkAnnotation` in a11y tree, so link nodes have `role=link` [#3331](https://github.com/JetBrains/compose-multiplatform-core/pull/3331)
+- Fix `LocalWindowInfo.current.isWindowFocused` not updating when browser window focus changes on Web [#3347](https://github.com/JetBrains/compose-multiplatform-core/pull/3347)
+- Fix scrolling via A11Y Tools in web browsers [#3366](https://github.com/JetBrains/compose-multiplatform-core/pull/3366)
+- Fixed nested scroll issue on a web when a collapsible app bar blocks a lazy list scrolling [#3376](https://github.com/JetBrains/compose-multiplatform-core/pull/3376)
+- Fix missing aria attributes for `Slider`, `RangeSlider` and `ProgressIndicator` components [#3382](https://github.com/JetBrains/compose-multiplatform-core/pull/3382)
+- Fix repeated web locale parsing during composition [#3397](https://github.com/JetBrains/compose-multiplatform-core/pull/3397)
+- Fix password obfuscation in A11Y tree [#3401](https://github.com/JetBrains/compose-multiplatform-core/pull/3401)
+- Fix missing aria attributes for textfields (read only and max text length) and selection status state [#3381](https://github.com/JetBrains/compose-multiplatform-core/pull/3381)
+- Support LiveRegion mapping to aria-live attribute [#3428](https://github.com/JetBrains/compose-multiplatform-core/pull/3428)
+- Let browser handle pinch-to-zoom gestures when Compose doesn't consume the touch events [#3436](https://github.com/JetBrains/compose-multiplatform-core/pull/3436)
+- Fixed text selection issues in Compose text fields in Safari on iOS 27 [#3468](https://github.com/JetBrains/compose-multiplatform-core/pull/3468)
+- Support fonts fallback URL customization via `ComposeViewportConfiguration.fontFallbackUrl` config [#3476](https://github.com/JetBrains/compose-multiplatform-core/pull/3476)
+- Fixed window focus recovery after focus loss in Safari on iOS [#3477](https://github.com/JetBrains/compose-multiplatform-core/pull/3477)
+- Fix a skiko runtime when a skiko dependency is added in a test source set only [#5701](https://github.com/JetBrains/compose-multiplatform/pull/5701)
+
+### Android
+
+- Fixed rare `InterruptedException` crashes when reading resources during composition on an interrupted thread [#5677](https://github.com/JetBrains/compose-multiplatform/pull/5677)
+
+### Resources
+
+- Return a default plural rule for unknown locales [#5650](https://github.com/JetBrains/compose-multiplatform/pull/5650)
+- Fixed android ANR when `Dispatchers.Default` is overloaded [#5688](https://github.com/JetBrains/compose-multiplatform/pull/5688)
+- Fixed a Main thread deadlock when resources are read from blocking and non blocking coroutines [#5691](https://github.com/JetBrains/compose-multiplatform/pull/5691)
+- Fix R8 release builds failing because the optional Android test instrumentation API is unavailable [#5667](https://github.com/JetBrains/compose-multiplatform/pull/5667)
+- Optimise resource library on web to let a browser to draw frames between icons decoding [#5708](https://github.com/JetBrains/compose-multiplatform/pull/5708)
+
+### Navigation
+
+- Fix pop animations on iOS when custom enter/exit animations are set [#3292](https://github.com/JetBrains/compose-multiplatform-core/pull/3292)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.13.0`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.13.0` | [Runtime 1.13.0](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.13.0) |
+| UI | `org.jetbrains.compose.ui:ui*:1.13.0` | [UI 1.13.0](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.13.0) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.13.0` | [Foundation 1.13.0](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.13.0) |
+| Material | `org.jetbrains.compose.material:material*:1.13.0` | [Material 1.13.0](https://developer.android.com/jetpack/androidx/releases/compose-material#1.13.0) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.13.0` | [Material3 1.5.0](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.4.0-alpha01` | [Material3 Adaptive 1.4.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.4.0-alpha03) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0` | [Navigation 2.10.0](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.2.0` | [Navigation3 1.2.0](https://developer.android.com/jetpack/androidx/releases/navigation3#1.2.0) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.13.0-rc01 (November 2026)
+
+_Changes since 1.13.0-beta02_
+
+## Features
+
+### Desktop
+
+- _(prerelease fix)_ Bump Compose Hot Reload to [1.3.0-rc01](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.3.0-rc01) [#5783](https://github.com/JetBrains/compose-multiplatform/pull/5783)
+
+## Fixes
+
+### Multiple Platforms
+
+- Fix a text style without an explicit `fontSynthesis` being resolved twice in the font resolver cache on desktop, iOS and web [#3556](https://github.com/JetBrains/compose-multiplatform-core/pull/3556)
+- Fixed a memory leak in font state tracking during repeated text measurements, such as when animating container width [#3556](https://github.com/JetBrains/compose-multiplatform-core/pull/3556)
+- Fixed crash when `measureAndLayout` on one `RootNodeOwner` disposes another, such as removing a popup or tooltip in a `BoxWithConstraints` [#3566](https://github.com/JetBrains/compose-multiplatform-core/pull/3566)
+
+### iOS
+
+- Fix extra main-thread work on every frame: the Compose view no longer gets a full-screen CPU bitmap allocated and cleared before each draw [#3584](https://github.com/JetBrains/compose-multiplatform-core/pull/3584)
+- Fix crash caused by `flush()` reentrancy that may occur when a new platform layer is created inside a pointer event handler [#3597](https://github.com/JetBrains/compose-multiplatform-core/pull/3597)
+
+### Desktop
+
+- `LocalAwtWindow` now provides the correct value after re-attaching `ComposePanel` to a new window [#3570](https://github.com/JetBrains/compose-multiplatform-core/pull/3570)
+- _(prerelease fix)_ Fix `IllegalStateException` during `painterResource` call before window creation [#3581](https://github.com/JetBrains/compose-multiplatform-core/pull/3581)
+
+### Web
+
+- _(prerelease fix)_ Ensure that repeated taps on already focused `TextField` do bring the keyboard [#3561](https://github.com/JetBrains/compose-multiplatform-core/pull/3561)
+- _(prerelease fix)_ Fixed `1nMakeRasterN32Premul is not defined` when running `runComposeUiTest` with JS [#3582](https://github.com/JetBrains/compose-multiplatform-core/pull/3582)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.13.0-rc01`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.13.0-rc01` | [Runtime 1.13.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.13.0-rc01) |
+| UI | `org.jetbrains.compose.ui:ui*:1.13.0-rc01` | [UI 1.13.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.13.0-rc01) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.13.0-rc01` | [Foundation 1.13.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.13.0-rc01) |
+| Material | `org.jetbrains.compose.material:material*:1.13.0-rc01` | [Material 1.13.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-material#1.13.0-rc01) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.13.0-rc01` | [Material3 1.5.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-rc01) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.4.0-alpha01` | [Material3 Adaptive 1.4.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.4.0-alpha03) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0` | [Navigation 2.10.0](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.2.0` | [Navigation3 1.2.0](https://developer.android.com/jetpack/androidx/releases/navigation3#1.2.0) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.13.0-beta02 (November 2026)
+
+_Changes since 1.13.0-beta01_
+
+## Fixes
+
+### Multiple Platforms
+
+- Fix `Stroke(join = StrokeJoin.Round)` and `Stroke(miter = 0f)` being ignored; the default `Paint()` stroke join, miter limit and filter quality now match Android (`Miter`, `4f`, `Low`) [#3528](https://github.com/JetBrains/compose-multiplatform-core/pull/3528)
+- _(prerelease fix)_ Fixed clicks being detected as drags, sometimes preventing them from being detected as clicks [#3543](https://github.com/JetBrains/compose-multiplatform-core/pull/3543)
+- _(prerelease fix)_ Fixed growing text layout overhead during repeated measurements, which could cause severe scrolling stutters [#3549](https://github.com/JetBrains/compose-multiplatform-core/pull/3549)
+
+### iOS
+
+- Fix possible deadlocks between native calls and GC in Skiko [#3531](https://github.com/JetBrains/compose-multiplatform-core/pull/3531)
+- Fixed an issue where Compose content ignores the Reduce Motion accessibility setting [#3545](https://github.com/JetBrains/compose-multiplatform-core/pull/3545)
+- Fixes Writing Tools menu for text inputs [#3546](https://github.com/JetBrains/compose-multiplatform-core/pull/3546)
+
+### Desktop
+
+- _(prerelease fix)_ Fixed crash when using `rememberVectorPainter()` directly in `application` [#3540](https://github.com/JetBrains/compose-multiplatform-core/pull/3540)
+
+### Web
+
+- _(prerelease fix)_ Fix cursor jumping to the beginning of TextField on re-focus in Safari on iOS [#3544](https://github.com/JetBrains/compose-multiplatform-core/pull/3544)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.13.0-beta02`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.13.0-beta02` | [Runtime 1.13.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.13.0-beta02) |
+| UI | `org.jetbrains.compose.ui:ui*:1.13.0-beta02` | [UI 1.13.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.13.0-beta02) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.13.0-beta02` | [Foundation 1.13.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.13.0-beta02) |
+| Material | `org.jetbrains.compose.material:material*:1.13.0-beta02` | [Material 1.13.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material#1.13.0-beta02) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.13.0-beta02` | [Material3 1.5.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-beta02) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.4.0-alpha01` | [Material3 Adaptive 1.4.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.4.0-alpha03) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0` | [Navigation 2.10.0](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.2.0` | [Navigation3 1.2.0](https://developer.android.com/jetpack/androidx/releases/navigation3#1.2.0) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.13.0-beta01 (October 2026)
+
+_Changes since 1.13.0-alpha02_
+
+## Migration Notes
+
+### Desktop
+
+- Libraries using experimental `DragAndDropTransferAction` must be recompiled because of a binary incompatible change [#3413](https://github.com/JetBrains/compose-multiplatform-core/pull/3413)
+
+## Features
+
+### Multiple Platforms
+
+- Support for rendering `Bullet` annotations in `AnnotatedString` [#3400](https://github.com/JetBrains/compose-multiplatform-core/pull/3400)
+
+### iOS
+
+- Add `UIKitInteropSafeAreaInsetsPolicy` and `safeAreaInsetsPolicy` to `UIKitInteropProperties`. The policy controls the safe-area insets exposed to an embedded UIKit component [#3490](https://github.com/JetBrains/compose-multiplatform-core/pull/3490)
+
+### Desktop
+
+- `ComposePanel` with `RenderSettings.SwingGraphics` - pace with the display refresh rate. Disabled by default. To enable, use this: [#3498](https://github.com/JetBrains/compose-multiplatform-core/pull/3498)
+
+  ```
+  System.setProperty("skiko.swing.frame.pacing", "true")
+  // Optional, use system timer signals additionally to vsync display signals. Less precise, but might be needed for Linux systems
+  // System.setProperty("skiko.swing.frame.pacing.forceTimer", "true") 
+  ```
+- _(prerelease fix)_ Bump Compose Hot Reload to [1.3.0-beta02](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.3.0-beta02) [#5762](https://github.com/JetBrains/compose-multiplatform/pull/5762)
+
+## Fixes
+
+### Multiple Platforms
+
+- Detect stale resolved fonts in Skia paragraph intrinsics to better handle async font resolution updates [#2789](https://github.com/JetBrains/compose-multiplatform-core/pull/2789)
+  - Propagate font resolution callbacks through paragraph building and layout layers.
+- Fixed text with `textIndent` wrapping unexpectedly: the indentation is now included into the paragraph's intrinsic width [#3400](https://github.com/JetBrains/compose-multiplatform-core/pull/3400)
+- Fixed `TextAutoSize` not shrinking text with ellipsis overflow on Skiko targets [#3489](https://github.com/JetBrains/compose-multiplatform-core/pull/3489)
+
+### iOS
+
+- _(prerelease fix)_ Fix crash when swiping back with the keyboard open [#3491](https://github.com/JetBrains/compose-multiplatform-core/pull/3491)
+- Fix incorrect `UIStepper` positioning in interop views that overlap UIKit safe areas [#3490](https://github.com/JetBrains/compose-multiplatform-core/pull/3490)
+- _(prerelease fix)_ Fix stale iOS popup layer rendering [#3492](https://github.com/JetBrains/compose-multiplatform-core/pull/3492)
+- Fix a crash when text in a text field is selected right to left in an iOS app running on a Mac [#3504](https://github.com/JetBrains/compose-multiplatform-core/pull/3504)
+
+### Desktop
+
+- _(prerelease fix)_ Fixed sluggish window resizing when `skiko.rendering.windows.direct3DSynchronousLiveResize` is enabled [#3475](https://github.com/JetBrains/compose-multiplatform-core/pull/3475)
+
+### Web
+
+- Fixed text selection issues in Compose text fields in Safari on iOS 27 [#3468](https://github.com/JetBrains/compose-multiplatform-core/pull/3468)
+- Support fonts fallback URL customization via `ComposeViewportConfiguration.fontFallbackUrl` config [#3476](https://github.com/JetBrains/compose-multiplatform-core/pull/3476)
+- Fixed window focus recovery after focus loss in Safari on iOS [#3477](https://github.com/JetBrains/compose-multiplatform-core/pull/3477)
+- _(prerelease fix)_ Fixed the caret jumping to the end of the text on the first tap in a multiline text field in Safari on iOS [#3495](https://github.com/JetBrains/compose-multiplatform-core/pull/3495)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.13.0-beta01`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.13.0-beta01` | [Runtime 1.13.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.13.0-beta01) |
+| UI | `org.jetbrains.compose.ui:ui*:1.13.0-beta01` | [UI 1.13.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.13.0-beta01) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.13.0-beta01` | [Foundation 1.13.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.13.0-beta01) |
+| Material | `org.jetbrains.compose.material:material*:1.13.0-beta01` | [Material 1.13.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-material#1.13.0-beta01) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.13.0-beta01` | [Material3 1.5.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-beta01) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.4.0-alpha01` | [Material3 Adaptive 1.4.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.4.0-alpha03) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0` | [Navigation 2.10.0](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.2.0` | [Navigation3 1.2.0](https://developer.android.com/jetpack/androidx/releases/navigation3#1.2.0) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.12.2 (October 2026)
+
+_Changes since 1.12.1_
+
+## Fixes
+
+### Multiple Platforms
+
+- Fix flickering when animating non-rectangular `graphicsLayer` shadows [#3465](https://github.com/JetBrains/compose-multiplatform-core/pull/3465)
+
+### iOS
+
+- Fixed a crash when a `TextField` lost focus due to a `Dialog` being displayed [#3459](https://github.com/JetBrains/compose-multiplatform-core/pull/3459)
+
+### Web
+
+- Adapt backing text input focus behaviour for iOS Safari 27.0 [#3466](https://github.com/JetBrains/compose-multiplatform-core/pull/3466)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.12.2`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.12.2` | [Runtime 1.12.1](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.1) |
+| UI | `org.jetbrains.compose.ui:ui*:1.12.2` | [UI 1.12.1](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.1) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.12.2` | [Foundation 1.12.1](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.1) |
+| Material | `org.jetbrains.compose.material:material*:1.12.2` | [Material 1.12.1](https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.1) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.12.0-alpha03` | [Material3 1.5.0-alpha22](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha22) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0` | [Material3 Adaptive 1.3.0](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0-rc01` | [Navigation 2.10.0](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.2.0-rc01` | [Navigation3 1.2.0](https://developer.android.com/jetpack/androidx/releases/navigation3#1.2.0) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.13.0-alpha02 (October 2026)
+
+_Changes since 1.13.0-alpha01_
+
+## Highlights
+
+### Web
+
+- `preloadFont`, `preloadImageBitmap`, `preloadImageVector` are no longer experimental [#5711](https://github.com/JetBrains/compose-multiplatform/pull/5711)
+
+## Migration Notes
+
+### Multiple Platforms
+
+- Temporarily re-exposed `LocalSystemTheme` (as `@InternalComposeUiApi`) and deprecated it. It will be removed in a future release [#3387](https://github.com/JetBrains/compose-multiplatform-core/pull/3387)
+- Kotlin version has been upgraded to 2.4.20. The minimal supported Kotlin version for k/native is 2.4.0, for k/js and k/wasm is 2.4.20 [#3426](https://github.com/JetBrains/compose-multiplatform-core/pull/3426)
+
+### Desktop
+
+- JRE fonts are now stripped from the distributable by default. If you need them, use `stripJreFonts = false` in the `nativeDistributions` section of your Gradle build file [#5706](https://github.com/JetBrains/compose-multiplatform/pull/5706)
+
+### Android
+
+- `compileSdk` 37.1 is required [#5719](https://github.com/JetBrains/compose-multiplatform/pull/5719)
+
+  ```
+  compileSdk {
+      version = release(37) { minorApiLevel = 1 }
+  }
+  ```
+
+## Features
+
+### Multiple Platforms
+
+- Remove `ComposeUiFlags.areWindowInsetsRulersEnabled` in favor of `WindowInsetsRulers.disable()` [#3211](https://github.com/JetBrains/compose-multiplatform-core/pull/3211)
+
+### iOS
+
+- Added trackpad pan and pinch gesture support [#3015](https://github.com/JetBrains/compose-multiplatform-core/pull/3015)
+- Promote the `ComposeUIView()` factory functions and their `ComposeUIViewConfiguration` to stable API [#3373](https://github.com/JetBrains/compose-multiplatform-core/pull/3373)
+- Support auto-safe and auto-fill login and password for text fields [#3335](https://github.com/JetBrains/compose-multiplatform-core/pull/3335)
+
+### Desktop
+
+- _(prerelease fix)_ Bump Compose Hot Reload to [1.3.0-alpha02](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.3.0-alpha02) [#5713](https://github.com/JetBrains/compose-multiplatform/pull/5713)
+
+### Resources
+
+- New API for awaiting asynchronous Compose resource loads: `awaitPendingResourceStateLoads()` [#5720](https://github.com/JetBrains/compose-multiplatform/pull/5720)
+
+## Fixes
+
+### Multiple Platforms
+
+- Dragging to select text will now automatically scroll the contents of a `SelectionContainer` when dragging to outside the container, without the need to jiggle the mouse/pointer [#3390](https://github.com/JetBrains/compose-multiplatform-core/pull/3390)
+- Performance improvement: removed stack trace allocation when internal coroutines are cancelled on a hot path [#3411](https://github.com/JetBrains/compose-multiplatform-core/pull/3411)
+- Fixed crashes in certain scenarios when selecting text in a `SelectionContainer` [#3416](https://github.com/JetBrains/compose-multiplatform-core/pull/3416)
+
+### iOS
+
+- Fixed the `TextField` caret jumping to a later whitespace when tapping CJK punctuation [#3342](https://github.com/JetBrains/compose-multiplatform-core/pull/3342)
+- A focused text field now applies changed IME options without refocusing it [#3304](https://github.com/JetBrains/compose-multiplatform-core/pull/3304)
+- _(prerelease fix)_ Fix an issue where text-selection handles could briefly appear in the wrong position when selecting text [#3321](https://github.com/JetBrains/compose-multiplatform-core/pull/3321)
+- Fix position of Numeric popup-like keyboard on iPad [#3372](https://github.com/JetBrains/compose-multiplatform-core/pull/3372)
+- Fix issue where Toolbar is not visible on iOS < 16 [#3378](https://github.com/JetBrains/compose-multiplatform-core/pull/3378)
+- Fix issue where Toolbar does not appear when `SelectionContainer` has at least one `TextField` inside [#3378](https://github.com/JetBrains/compose-multiplatform-core/pull/3378)
+- _(prerelease fix)_ Fix frame drops during back gesture [#3392](https://github.com/JetBrains/compose-multiplatform-core/pull/3392)
+- Fix the issue where the context menu remains visible when the corresponding SelectionContainer hides [#3379](https://github.com/JetBrains/compose-multiplatform-core/pull/3379)
+- Fix crash when iOS reads `AccessibilityElement`'s properties after disposal [#3385](https://github.com/JetBrains/compose-multiplatform-core/pull/3385)
+- _(prerelease fix)_ Fix the app freeze after tapping a text field and rotating the device [#3406](https://github.com/JetBrains/compose-multiplatform-core/pull/3406)
+- Fix a crash when reopening a `DropdownMenu` after device rotation [#3423](https://github.com/JetBrains/compose-multiplatform-core/pull/3423)
+- _(prerelease fix)_ Fix an issue where text-selection handles could briefly appear in the wrong position when selecting text [#3431](https://github.com/JetBrains/compose-multiplatform-core/pull/3431)
+- Fix the focused text field being covered by the keyboard after device rotation [#3407](https://github.com/JetBrains/compose-multiplatform-core/pull/3407)
+- Fix incorrect keyboard insets after Compose view geometry changes [#3407](https://github.com/JetBrains/compose-multiplatform-core/pull/3407)
+- Fixed a crash when a TextField lost focus due to a Dialog being displayed [#3458](https://github.com/JetBrains/compose-multiplatform-core/pull/3458)
+- Align overscroll snapping animation with iOS animation [#3432](https://github.com/JetBrains/compose-multiplatform-core/pull/3432)
+- Fix toggleable state announcement and match it with the native `UISwitch` / `Toggle` [#3445](https://github.com/JetBrains/compose-multiplatform-core/pull/3445)
+
+### Desktop
+
+- _(prerelease fix)_ Restore output of `create*Distributable` desktop native distribution Gradle tasks [#5730](https://github.com/JetBrains/compose-multiplatform/pull/5730)
+
+### Web
+
+- Fix scrolling via A11Y Tools in web browsers [#3366](https://github.com/JetBrains/compose-multiplatform-core/pull/3366)
+- Fixed nested scroll issue on a web when a collapsible app bar blocks a lazy list scrolling [#3376](https://github.com/JetBrains/compose-multiplatform-core/pull/3376)
+- _(prerelease fix)_ Fix a crash when resizing a `ComposeViewport` [#3384](https://github.com/JetBrains/compose-multiplatform-core/pull/3384)
+- Fix missing aria attributes for `Slider`, `RangeSlider` and `ProgressIndicator` components [#3382](https://github.com/JetBrains/compose-multiplatform-core/pull/3382)
+- Fix repeated web locale parsing during composition [#3397](https://github.com/JetBrains/compose-multiplatform-core/pull/3397)
+- _(prerelease fix)_ Fix stale editable text value in A11Y tree [#3401](https://github.com/JetBrains/compose-multiplatform-core/pull/3401)
+- Fix password obfuscation in A11Y tree [#3401](https://github.com/JetBrains/compose-multiplatform-core/pull/3401)
+- Fix missing aria attributes for textfields (read only and max text length) and selection status state [#3381](https://github.com/JetBrains/compose-multiplatform-core/pull/3381)
+- Support LiveRegion mapping to aria-live attribute [#3428](https://github.com/JetBrains/compose-multiplatform-core/pull/3428)
+- Let browser handle pinch-to-zoom gestures when Compose doesn't consume the touch events [#3436](https://github.com/JetBrains/compose-multiplatform-core/pull/3436)
+- _(prerelease fix)_ Fix browser interference with scroll and text selection gesture in a multiline TextField [#3453](https://github.com/JetBrains/compose-multiplatform-core/pull/3453)
+- Adapt backing text input focus behaviour for iOS Safari 27.0 [#3446](https://github.com/JetBrains/compose-multiplatform-core/pull/3446)
+- _(prerelease fix)_ Fix autosuggestion in iOS [#3467](https://github.com/JetBrains/compose-multiplatform-core/pull/3467)
+- Fix a skiko runtime when a skiko dependency is added in a test source set only [#5701](https://github.com/JetBrains/compose-multiplatform/pull/5701)
+
+### Resources
+
+- Optimise resource library on web to let a browser to draw frames between icons decoding [#5708](https://github.com/JetBrains/compose-multiplatform/pull/5708)
+- Fix compatibility with Kotlin 2.5 [#5716](https://github.com/JetBrains/compose-multiplatform/pull/5716)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.13.0-alpha02`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.13.0-alpha02` | [Runtime 1.13.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.13.0-alpha03) |
+| UI | `org.jetbrains.compose.ui:ui*:1.13.0-alpha02` | [UI 1.13.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.13.0-alpha03) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.13.0-alpha02` | [Foundation 1.13.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.13.0-alpha03) |
+| Material | `org.jetbrains.compose.material:material*:1.13.0-alpha02` | [Material 1.13.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material#1.13.0-alpha03) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.13.0-alpha02` | [Material3 1.5.0-alpha28](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha28) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0` | [Material3 Adaptive 1.3.0](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0-rc01` | [Navigation 2.10.0](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.2.0-rc01` | [Navigation3 1.2.0](https://developer.android.com/jetpack/androidx/releases/navigation3#1.2.0) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.12.1 (September 2026)
+
+_Changes since 1.12.0_
+
+## Migration Notes
+
+### Multiple Platforms
+
+- Temporarily re-exposed `LocalSystemTheme` (as `@InternalComposeUiApi`) and deprecated it. It will be removed in a future release [#3393](https://github.com/JetBrains/compose-multiplatform-core/pull/3393)
+
+## Fixes
+
+### Multiple Platforms
+
+- Fix crash in cases when Skia returns null `ColorFilter` due to no-op parameter combination [#3324](https://github.com/JetBrains/compose-multiplatform-core/pull/3324)
+- Fixed crashes in certain scenarios when selecting text in a `SelectionContainer` [#3420](https://github.com/JetBrains/compose-multiplatform-core/pull/3420)
+
+### iOS
+
+- Fix issue where Toolbar is not visible on iOS 16 or older [#3404](https://github.com/JetBrains/compose-multiplatform-core/pull/3404)
+- Fix issue where Toolbar does not appear when `SelectionContainer` has at least one `TextField` inside [#3404](https://github.com/JetBrains/compose-multiplatform-core/pull/3404)
+- Fix crash when iOS reads `AccessibilityElement`'s properties after disposal [#3403](https://github.com/JetBrains/compose-multiplatform-core/pull/3403)
+
+### Web
+
+- Fix virtual keyboard hiding after tapping on a selection handle without moving it [#3329](https://github.com/JetBrains/compose-multiplatform-core/pull/3329)
+
+### Resources
+
+- Fix compatibility with Kotlin 2.5 [#5717](https://github.com/JetBrains/compose-multiplatform/pull/5717)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.12.1`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.12.1` | [Runtime 1.12.1](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.1) |
+| UI | `org.jetbrains.compose.ui:ui*:1.12.1` | [UI 1.12.1](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.1) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.12.1` | [Foundation 1.12.1](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.1) |
+| Material | `org.jetbrains.compose.material:material*:1.12.1` | [Material 1.12.1](https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.1) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.12.0-alpha03` | [Material3 1.5.0-alpha22](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha22) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-rc01` | [Material3 Adaptive 1.3.0](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0-beta01` | [Navigation 2.10.0](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.1.2` | [Navigation3 1.1.7](https://developer.android.com/jetpack/androidx/releases/navigation3#1.1.7) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.13.0-alpha01 (September 2026)
+
+_Changes since 1.12.0_
+
+## Known issues
+
+### Web
+
+- RuntimeError: memory access out of bounds error ([YouTrack issue](https://youtrack.jetbrains.com/issue/CMP-10732)). Workaround is to disable the snapshot cache: `ComposeUiFlags.useSnapshotCache = false`
+
+## Highlights
+
+### Desktop
+
+- Implemented support for [AppCDS](https://dev.java/learn/jvm/cds-appcds/) and [AOT](https://openjdk.org/jeps/514), which can significantly speed up application startup [#5644](https://github.com/JetBrains/compose-multiplatform/pull/5644)
+
+### Web
+
+- `ComposeViewportConfiguration` is no longer experimental [#3297](https://github.com/JetBrains/compose-multiplatform-core/pull/3297), [#3300](https://github.com/JetBrains/compose-multiplatform-core/pull/3300)
+
+## Breaking Changes
+
+### Gradle Plugin
+
+- Deleted deprecated Compose Gradle Plugin API: `compose.web.targets(...)` [#5685](https://github.com/JetBrains/compose-multiplatform/pull/5685)
+
+## Migration Notes
+
+### Multiple Platforms
+
+- Skottie is no longer included in the Skiko core binary and is no longer bundled with Compose Multiplatform. To continue using Skottie, add `org.jetbrains.skiko:skiko-skottie` to `commonMain`. If your project targets desktop, also add `org.jetbrains.skiko:skiko-skottie-awt-runtime-all` to `desktopMain` [#3234](https://github.com/JetBrains/compose-multiplatform-core/pull/3234)
+- Removed `ComposeUiFlags.useLegacyRenderNodeLayers` flag used to revert legacy (pre 1.8) render node layers for cases without `androidx.compose.ui.graphics.layer.GraphicsLayer` [#3213](https://github.com/JetBrains/compose-multiplatform-core/pull/3213)
+
+### Desktop
+
+- Renamed `AlignedToScreen` to `AlignedToScreenAvailableBounds` and `CenteredOnScreen` to `CenteredInScreenBounds` to clarify their behavior.  `CenteredInScreenBounds` now actually centers on the screen (ignoring insets) [#3291](https://github.com/JetBrains/compose-multiplatform-core/pull/3291)
+
+### Android
+
+- The minimum supported SDK is raised to 24 [#3351](https://github.com/JetBrains/compose-multiplatform-core/pull/3351)
+
+## Features
+
+### HTML library
+
+- Add `StyleScope.inset` extension functions [#5194](https://github.com/JetBrains/compose-multiplatform/pull/5194)
+
+### Multiple Platforms
+
+- Add support for `mediaQuery` calls which allows to modify Composables depending on device characteristics [#3339](https://github.com/JetBrains/compose-multiplatform-core/pull/3339)
+
+### iOS
+
+- Use `UIView` layout and draw phases to run corresponding operation for Compose containers [#3212](https://github.com/JetBrains/compose-multiplatform-core/pull/3212)
+- Added possibility to configure `spellCheckingType` for textfields with `usingNativeTextInput = true` via `PlatformImeOptions` [#3305](https://github.com/JetBrains/compose-multiplatform-core/pull/3305)
+- Support iOS Dynamic Type font scaling based on accessibility settings [#3306](https://github.com/JetBrains/compose-multiplatform-core/pull/3306)
+- Support preferred-size reporting for Compose hosting views (`ComposeHostingView` / `ComposeHostingViewController`) embedded in UIKit or SwiftUI through `sizeThatFits` proposals. Keep the default `ComposeContainerConfiguration.preferredSizeReportingStrategy = PreferredSizeReportingStrategy.SizeThatFits`, for UIKit and SwiftUI on iOS 16 and later. For SwiftUI on iOS < 16, use `PreferredSizeReportingStrategy.IntrinsicContentSize` [#2984](https://github.com/JetBrains/compose-multiplatform-core/pull/2984)
+
+### Desktop
+
+- Added a new `WindowPositionProvider.CenteredInScreenBounds(DpOffset)` function that centers on the screen [#3291](https://github.com/JetBrains/compose-multiplatform-core/pull/3291)
+- Disabled Swing double buffering to reduce memory footprint [#3336](https://github.com/JetBrains/compose-multiplatform-core/pull/3336)
+- _(prerelease fix)_ Bump Compose Hot Reload to [1.3.0-alpha01](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.3.0-alpha01) [#5683](https://github.com/JetBrains/compose-multiplatform/pull/5683)
+
+### Web
+
+- Added prefetching of `LazyLayout` items during browser idle times [#2928](https://github.com/JetBrains/compose-multiplatform-core/pull/2928)
+- Added experimental support for system window insets on Web [#3202](https://github.com/JetBrains/compose-multiplatform-core/pull/3202)
+- Added support to `LazyLayout`s to run some work without blocking current frame's painting [#2929](https://github.com/JetBrains/compose-multiplatform-core/pull/2929)
+- Disposing Compose application automatically if parent container is destroyed [#3242](https://github.com/JetBrains/compose-multiplatform-core/pull/3242)
+- Deprecate `PointerIcon.Companion.fromKeyword` and introduce equivalent `PointerIcon` helper function instead [#3287](https://github.com/JetBrains/compose-multiplatform-core/pull/3287)
+- Add experimental API to render WebGL textures [#3323](https://github.com/JetBrains/compose-multiplatform-core/pull/3323)
+
+### Gradle Plugin
+
+- Allow excluding libraries from the dependency compatibility check via `compose { dependencyCompatibility { } }` extension [#5694](https://github.com/JetBrains/compose-multiplatform/pull/5694)
+
+## Fixes
+
+### Multiple Platforms
+
+- Fixes that `GraphicsLayer` with `CompositingStrategy.ModulateAlpha` does not apply `alpha` value without extra invalidation [#3204](https://github.com/JetBrains/compose-multiplatform-core/pull/3204)
+- Fixed an issue in `runComposeUiTest` V2 when input events required `waitForIdle` to be processed [#3302](https://github.com/JetBrains/compose-multiplatform-core/pull/3302)
+- Fix crash in cases when Skia returns null `ColorFilter` due to no-op parameter combination [#3319](https://github.com/JetBrains/compose-multiplatform-core/pull/3319)
+
+### iOS
+
+- Fixed UIKit keyboard animation curve handling by converting `UIKeyboardAnimationCurveUserInfoKey` values to `UIViewAnimationOptions` [#3183](https://github.com/JetBrains/compose-multiplatform-core/pull/3183)
+- Fix `BasicTextField` focus handoff between nested Compose iOS scenes [#3203](https://github.com/JetBrains/compose-multiplatform-core/pull/3203)
+- Fixed the floating cursor no longer responding horizontally after a very quick swipe on iOS [#3224](https://github.com/JetBrains/compose-multiplatform-core/pull/3224)
+- Fixed the caret not snapping to the nearest word boundary when tapping inside a word in an unfocused `BasicTextField(TextFieldValue)` [#3229](https://github.com/JetBrains/compose-multiplatform-core/pull/3229)
+- Fixed the context menu appearing incorrectly after a tap in `BasicTextField(TextFieldValue)` and `BasicTextField(TextFieldState)` [#3229](https://github.com/JetBrains/compose-multiplatform-core/pull/3229)
+- `KeyboardOptions.autoCorrectEnabled = false` now disables spell checking too (in addition to iOS autocorrection) in textfields with `usingNativeTextInput = true` [#3305](https://github.com/JetBrains/compose-multiplatform-core/pull/3305)
+- Fix an issue where back-swipe progress could exceed its maximum when a gesture moved beyond the window bounds [#3337](https://github.com/JetBrains/compose-multiplatform-core/pull/3337)
+- Fixed the system "Bold Text" accessibility setting not being applied to CJK characters when using `FontFamily.Default` [#3325](https://github.com/JetBrains/compose-multiplatform-core/pull/3325)
+- Default Navigation3 push and pop transitions now follow the layout direction: in RTL layouts a push enters from the left edge and a pop reveals the previous entry from the right edge, matching native `UINavigationController` behavior [#3346](https://github.com/JetBrains/compose-multiplatform-core/pull/3346)
+
+### Desktop
+
+- Made window resizing smooth on macOS when using Metal (the default renderer). To enable the fix, set the system property `skiko.rendering.macos.metalSynchronousLiveResize` to `true`. This will eventually become the default [#3261](https://github.com/JetBrains/compose-multiplatform-core/pull/3261)
+- [macOS] Fixed the behavior of `Ctrl+f/b` in text fields (it was reversed) [#3294](https://github.com/JetBrains/compose-multiplatform-core/pull/3294)
+- Fixed an issue that caused a background flash when a window was shown for the first time [#3299](https://github.com/JetBrains/compose-multiplatform-core/pull/3299)
+- Made window resizing smooth on Windows when using Direct3D (the default renderer). To enable the fix, set the system property `skiko.rendering.windows.direct3DSynchronousLiveResize` to `true`. This will eventually become the default [#3299](https://github.com/JetBrains/compose-multiplatform-core/pull/3299)
+- Fixed potential crash when the accessibility subsystem processes `focusLost` [#3361](https://github.com/JetBrains/compose-multiplatform-core/pull/3361)
+- Fix crash when trying to set the content of an unavailable/busy clipboard [#3364](https://github.com/JetBrains/compose-multiplatform-core/pull/3364)
+- Fixed SVG rasterization caching to properly reuse cached bitmap unless size changes [#5639](https://github.com/JetBrains/compose-multiplatform/pull/5639)
+
+### Web
+
+- Show a meaningful message instead of an obscure app crash when the browser or device doesn't support WebGL2 [#3222](https://github.com/JetBrains/compose-multiplatform-core/pull/3222)
+- Fix fast deletion in mobile browsers on iOS when using the Traditional Chinese Cangjie keyboard [#3167](https://github.com/JetBrains/compose-multiplatform-core/pull/3167)
+- Fix fast deletion of text containing emojis in mobile browsers on iOS [#3167](https://github.com/JetBrains/compose-multiplatform-core/pull/3167)
+- Introduce a fallback locale and handle malformed language tags [#3241](https://github.com/JetBrains/compose-multiplatform-core/pull/3241)
+- Ensure canvas retains focus after backing HTML input removal [#3246](https://github.com/JetBrains/compose-multiplatform-core/pull/3246)
+- Fix cursor control using spacebar sliding gesture in Firefox mobile [#3273](https://github.com/JetBrains/compose-multiplatform-core/pull/3273)
+- Fix Tab focus order with interop elements [#3249](https://github.com/JetBrains/compose-multiplatform-core/pull/3249)
+- Fixed outer `HorizontalPager` stealing the touch gesture from a nested `HorizontalPager` during a slow drag [#3293](https://github.com/JetBrains/compose-multiplatform-core/pull/3293)
+- Fix blurred UI when zooming [#3303](https://github.com/JetBrains/compose-multiplatform-core/pull/3303)
+- Support `SemanticProperties.disabled` in Compose Web a11y [#3308](https://github.com/JetBrains/compose-multiplatform-core/pull/3308)
+- Fix incorrect a11y tree state after opening and closing a popup or dialog [#3298](https://github.com/JetBrains/compose-multiplatform-core/pull/3298)
+- Fixed `1nMakeRasterN32Premul is not defined` when running `runComposeUiTest` with JS [#3316](https://github.com/JetBrains/compose-multiplatform-core/pull/3316)
+- Fix virtual keyboard hiding after tapping on a selection handle without moving it [#3328](https://github.com/JetBrains/compose-multiplatform-core/pull/3328)
+- Support `LinkAnnotation` in a11y tree, so link nodes have `role=link` [#3331](https://github.com/JetBrains/compose-multiplatform-core/pull/3331)
+- Fix `LocalWindowInfo.current.isWindowFocused` not updating when browser window focus changes on Web [#3347](https://github.com/JetBrains/compose-multiplatform-core/pull/3347)
+
+### Android
+
+- Fixed rare `InterruptedException` crashes when reading resources during composition on an interrupted thread [#5677](https://github.com/JetBrains/compose-multiplatform/pull/5677)
+
+### Resources
+
+- Return a default plural rule for unknown locales [#5650](https://github.com/JetBrains/compose-multiplatform/pull/5650)
+- Fixed Android ANR when `Dispatchers.Default` is overloaded [#5688](https://github.com/JetBrains/compose-multiplatform/pull/5688)
+- Fixed a Main thread deadlock when resources are read from blocking and non blocking coroutines [#5691](https://github.com/JetBrains/compose-multiplatform/pull/5691)
+- Fix R8 release builds failing because the optional Android test instrumentation API is unavailable [#5667](https://github.com/JetBrains/compose-multiplatform/pull/5667)
+
+### Navigation
+
+- Fix pop animations on iOS when custom enter/exit animations are set [#3292](https://github.com/JetBrains/compose-multiplatform-core/pull/3292)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.13.0-alpha01`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.13.0-alpha01` | [Runtime 1.13.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.13.0-alpha02) |
+| UI | `org.jetbrains.compose.ui:ui*:1.13.0-alpha01` | [UI 1.13.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.13.0-alpha02) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.13.0-alpha01` | [Foundation 1.13.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.13.0-alpha02) |
+| Material | `org.jetbrains.compose.material:material*:1.13.0-alpha01` | [Material 1.13.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-material#1.13.0-alpha02) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.13.0-alpha01` | [Material3 1.5.0-alpha27](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha27) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-rc01` | [Material3 Adaptive 1.3.0](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0-beta01` | [Navigation 2.10.0](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.2.0-beta01` | [Navigation3 1.2.0-beta01](https://developer.android.com/jetpack/androidx/releases/navigation3#1.2.0-beta01) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.12.0 (August 2026)
+
+_Changes since 1.11.1_
+
+## Highlights
+
+### Desktop
+
+- MCP server was introduced for Compose Hot Reload that enables AI agents to interact with a running Compose application in real time [#5671](https://github.com/JetBrains/compose-multiplatform/pull/5671)
+
+## Migration Notes
+
+### Multiple Platforms
+
+- Deprecation level of `NativeCanvas`, `NativePaint` typealiases and related methods has been changed to `ERROR` [#3127](https://github.com/JetBrains/compose-multiplatform-core/pull/3127)
+
+### Desktop
+
+- The `background` parameter of `SwingPanel` has been deprecated. Instead set the background manually in the `factory` method. There's a new (experimental) `Color.toAwtColor()` function to convert Compose color objects to AWT ones [#3024](https://github.com/JetBrains/compose-multiplatform-core/pull/3024)
+- If your `ComposePanel`, `ComposeWindow` or `ComposeDialog` content can not be measured in infinite constraints (e.g. `Modifier.verticalScroll`) on a certain axis, you should provide a fixed size for that axis by calling `ComposePanel.setPreferredSize` with a `Dimension` that has a fixed size (on that axis) [#3055](https://github.com/JetBrains/compose-multiplatform-core/pull/3055)
+
+## Features
+
+### Multiple Platforms
+
+- Add `blockPointerInputOutside` flag to `PopupProperties` to support not-blocking pointer inputs outside of focusable `Popup`s [#2992](https://github.com/JetBrains/compose-multiplatform-core/pull/2992)
+- Support `LayerOutsets` to `GraphicsLayer` & `Modifier.graphicsLayer` which can be used to increase the visual bounds of the layer beyond its measured size. This can be used to avoid the implicit `clipToBounds` behavior when the layer is promoted to an offscreen buffer [#3144](https://github.com/JetBrains/compose-multiplatform-core/pull/3144)
+- Support `MeshGradientPainter` in `Modifier.paint` [#3143](https://github.com/JetBrains/compose-multiplatform-core/pull/3143)
+- Implemented `ComposeUiTest.runWithoutImplicitWait` [#3170](https://github.com/JetBrains/compose-multiplatform-core/pull/3170)
+
+### iOS
+
+- Support `LiveRegion` semantics in Accessibility [#2944](https://github.com/JetBrains/compose-multiplatform-core/pull/2944)
+- The selection handles now match the style of iOS [#2991](https://github.com/JetBrains/compose-multiplatform-core/pull/2991)
+- Add the 'Select' item on the context menu for the text fields [#3081](https://github.com/JetBrains/compose-multiplatform-core/pull/3081)
+- Add `NSLocale.toComposeLocale()` API to create `Locale` from platform `NSLocale` [#3103](https://github.com/JetBrains/compose-multiplatform-core/pull/3103)
+- Support `VerbatimTtsAnnotation` and `LocaleList` attributes in accessibility VoiceOver [#3145](https://github.com/JetBrains/compose-multiplatform-core/pull/3145)
+
+### Desktop
+
+- The parent AWT window of a composition is now available via `LocalAwtWindow.current` [#3007](https://github.com/JetBrains/compose-multiplatform-core/pull/3007)
+- Implemented a new, experimental, `WindowState` API [#2938](https://github.com/JetBrains/compose-multiplatform-core/pull/2938)
+- It is now possible to control the way `ComposePanel`, `ComposeWindow` and `ComposeDialog` compute their minimum (only `ComposePanel`), preferred and maximum (only `ComposePanel`) sizes, by setting the corresponding property to a `Dimension` with a special `UNSPECIFIED_DIMENSION_VALUE` on the axis that should be determined by the content [#3055](https://github.com/JetBrains/compose-multiplatform-core/pull/3055)
+- The default ProGuard version is set to 7.8.0 [#5613](https://github.com/JetBrains/compose-multiplatform/pull/5613)
+- Update bundled Compose Hot Reload version to [1.2.0](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.2.0) [#5671](https://github.com/JetBrains/compose-multiplatform/pull/5671)
+
+### Web
+
+- Support for [Modifier.keepScreenOn](https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier#(androidx.compose.ui.Modifier).keepScreenOn()) for web using Screen Wake Lock API [#2784](https://github.com/JetBrains/compose-multiplatform-core/pull/2784)
+- Support haptic feedback on web targets [#3045](https://github.com/JetBrains/compose-multiplatform-core/pull/3045)
+- Noto fonts is being loaded automatically for unresolved symbols on Web [#3010](https://github.com/JetBrains/compose-multiplatform-core/pull/3010)
+
+### Navigation
+
+- Improved iOS specific default navigation transactions in Nav2 [#3023](https://github.com/JetBrains/compose-multiplatform-core/pull/3023)
+- Web and Desktop default navigation transactions are set to `None` in Nav2 [#3023](https://github.com/JetBrains/compose-multiplatform-core/pull/3023)
+
+## Fixes
+
+### Multiple Platforms
+
+- Fix `DatePickerDialog`'s `confirmButton` and `dismissButton` display order on iOS, Desktop, Kotlin/JS and Kotlin/Wasm not consistent with Material Design guidance [#3048](https://github.com/JetBrains/compose-multiplatform-core/pull/3048)
+- Fixed a crash in RTL text cursor positioning when paragraphs contain newlines followed by emojis or combining marks [#3056](https://github.com/JetBrains/compose-multiplatform-core/pull/3056)
+- `ComposeUiTest` idle handling (`waitForIdle`/`awaitIdle`/`runOnIdle`) now matches Android: idleness is reached once composition, measure, and layout have settled (a pending draw is still flushed before returning). As a result, `hasPendingWork()` reflects composition/measure/layout state, and with `mainClock.autoAdvance = false` waiting now settles pending measure/layout [#3108](https://github.com/JetBrains/compose-multiplatform-core/pull/3108)
+- Fix crash in method setComposingRegion when calling it with inverted or invalid region [#3112](https://github.com/JetBrains/compose-multiplatform-core/pull/3112)
+
+### iOS
+
+- Fix a conflict with external bundled Skia libraries [#3008](https://github.com/JetBrains/compose-multiplatform-core/pull/3008)
+- Fix incorrect scaling and positioning of interop `UIKitView` / `UIKitViewController` element when `LocalDensity` is modified. This change does not affect scaling of `factory` content: `UIView` / `UIViewController` [#3037](https://github.com/JetBrains/compose-multiplatform-core/pull/3037)
+- Fix issue where `BasicTextField` reported inconsistent changes between Android and iOS [#2990](https://github.com/JetBrains/compose-multiplatform-core/pull/2990)
+- Fix issue where a `BasicTextField` with `InputTransformation` may use the incorrect internal text state [#2990](https://github.com/JetBrains/compose-multiplatform-core/pull/2990)
+- Fix elements selection with Full Keyboard Access [#3038](https://github.com/JetBrains/compose-multiplatform-core/pull/3038)
+- Fix application build when using old Xcode 16 SDK [#3278](https://github.com/JetBrains/compose-multiplatform-core/pull/3278)
+- Fix an issue where the Compose does not receive key events when initially created [#3066](https://github.com/JetBrains/compose-multiplatform-core/pull/3066)
+- Fix issue when `BasicTextField` does not show context menu after long press [#3080](https://github.com/JetBrains/compose-multiplatform-core/pull/3080)
+- Fix symbols duplication on keyboard paste hotkeys [#3067](https://github.com/JetBrains/compose-multiplatform-core/pull/3067)
+- Focusable nodes inside merged semantics remain focusable [#3089](https://github.com/JetBrains/compose-multiplatform-core/pull/3089)
+- Fix content jump at the beginning of a swipe back gesture [#3101](https://github.com/JetBrains/compose-multiplatform-core/pull/3101)
+- `ViewModel` now receives `onCleared` call when Compose Container is deallocated [#3118](https://github.com/JetBrains/compose-multiplatform-core/pull/3118)
+- Fix incorrect frames order during high load rendering [#3122](https://github.com/JetBrains/compose-multiplatform-core/pull/3122)
+- Fix swipe-back gesture conflict with horizontally scrollable components like `HorizontalPager` [#3116](https://github.com/JetBrains/compose-multiplatform-core/pull/3116)
+- Fix an issue where `ComposeUIViewController` might fail to load its content when placed inside a SwiftUI view [#3159](https://github.com/JetBrains/compose-multiplatform-core/pull/3159)
+- Fix UIKit back gesture briefly dispatched drag input to Compose content, causing UI like navigation drawers to appear during back navigation [#3192](https://github.com/JetBrains/compose-multiplatform-core/pull/3192)
+- Fix iOS swipe-back behavior in RTL layouts [#3196](https://github.com/JetBrains/compose-multiplatform-core/pull/3196)
+- Fixed a crash that could occur when inserting text via Scribble (Apple Pencil) in TextFields with `usingNativeTextInput` set to `true` [#3201](https://github.com/JetBrains/compose-multiplatform-core/pull/3201)
+- Fix rare crash that occurs when iOS accesses a disposed AccessibilityElement [#3214](https://github.com/JetBrains/compose-multiplatform-core/pull/3214)
+- Fix crash on iOS 14 caused by referencing `CAFrameRateRangeDefault`, which is only available on iOS 15+ [#3219](https://github.com/JetBrains/compose-multiplatform-core/pull/3219)
+
+### Desktop
+
+- [`ComposePanel` in Swing rendering mode] Fix Metal offscreen rendering crash when drawing to a Software renderer [#3008](https://github.com/JetBrains/compose-multiplatform-core/pull/3008)
+- Fix `SwingPanel` size not scaling according to `LocalDensity`. Note that this doesn't scale the Swing content of the `SwingPanel` [#3033](https://github.com/JetBrains/compose-multiplatform-core/pull/3033)
+- Fixed the native keyCode for `Key.NumPadDot` to the correct `KeyEvent.VK_DECIMAL` [#3142](https://github.com/JetBrains/compose-multiplatform-core/pull/3142)
+- Fixed `LayoutCoordinates` conversion to window/screen space in popups/dialogs with `compose.layers.type=WINDOW` [#3154](https://github.com/JetBrains/compose-multiplatform-core/pull/3154)
+- Fixed a crash when encountering a `null` accessible child in the Swing hierarchy while looking for a component to switch a11y focus to, after the currently focused a11y component has been removed [#3158](https://github.com/JetBrains/compose-multiplatform-core/pull/3158)
+- Fixed popups/dialogs staying on top of other windows with `compose.layers.type=WINDOW` [#3153](https://github.com/JetBrains/compose-multiplatform-core/pull/3153)
+- On Windows and macOS, `isSystemInDarkTheme` will now return dynamic values as the OS theme changes, causing any callers to recompose. This is done by polling the system in the background once a second. This behavior can be controlled by setting `ComposeUiFlags.pollSystemTheme` [#3063](https://github.com/JetBrains/compose-multiplatform-core/pull/3063)
+- Fix crash when starting a selection beyond the last text in a SelectionContainer [#3270](https://github.com/JetBrains/compose-multiplatform-core/pull/3270)
+
+### Web
+
+- Fixed pointer state remaining active when the browser cancels a pointer via `pointercancel` (system gestures, palm rejection, device disconnect, etc.) [#3036](https://github.com/JetBrains/compose-multiplatform-core/pull/3036)
+- Added precise trackpad gesture detection in Chrome via heuristic methods [#3123](https://github.com/JetBrains/compose-multiplatform-core/pull/3123)
+- Deliver both scroll axes in wheel events (fix diagonal scroll) [#3147](https://github.com/JetBrains/compose-multiplatform-core/pull/3147)
+- Web: retry loading fallback fonts in case of network errors [#3152](https://github.com/JetBrains/compose-multiplatform-core/pull/3152)
+- Fix of tofu symbols during a first draw in TextFields with unknown symbols [#3182](https://github.com/JetBrains/compose-multiplatform-core/pull/3182)
+- Fixes tofu symbols in the second, third etc texts on a page with an equal text [#3181](https://github.com/JetBrains/compose-multiplatform-core/pull/3181)
+- Fix a regression in scrolling when ComposeViewport is embedded in HTML scrollable container [#3221](https://github.com/JetBrains/compose-multiplatform-core/pull/3221)
+- Fix `div#cmp_a11y_root` having 0×0 dimensions on Compose for Web (Kotlin/WASM), which made Compose content invisible to hit-test-based accessibility tools such as Accessibility Inspector and Appium. The a11y container is now sized to match the canvas and stays in sync on resize [#3226](https://github.com/JetBrains/compose-multiplatform-core/pull/3226)
+- Fixed the hidden software keyboard in mobile browsers in focused text fields [#3235](https://github.com/JetBrains/compose-multiplatform-core/pull/3235)
+
+### Resources
+
+- Fix an issue when resource loading might be cancelled and UI became empty [#5617](https://github.com/JetBrains/compose-multiplatform/pull/5617)
+- Support BCP 47 script (`values-b+sr+Latn`, `values-b+zh+Hans`) and numeric region (`values-b+es+419`) qualifiers, including multi-segment locales and trailing theme/density qualifiers, in `commonMain` resource folders [#5582](https://github.com/JetBrains/compose-multiplatform/pull/5582)
+- Web: fixed a app crash when a resource fetch is failed [#5627](https://github.com/JetBrains/compose-multiplatform/pull/5627)
+
+### Gradle Plugin
+
+- Add clear error message if JS browser tests configuration for Compose UI is invalid (doesn't have declared an executable binary) [#5628](https://github.com/JetBrains/compose-multiplatform/pull/5628)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.12.0`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.12.0` | [Runtime 1.12.0](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0) |
+| UI | `org.jetbrains.compose.ui:ui*:1.12.0` | [UI 1.12.0](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.12.0` | [Foundation 1.12.0](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.0) |
+| Material | `org.jetbrains.compose.material:material*:1.12.0` | [Material 1.12.0](https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.0) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.12.0-alpha03` | [Material3 1.5.0-alpha22](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha22) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-beta02` | [Material3 Adaptive 1.3.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-beta02) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0-alpha02` | [Navigation 2.10.0-alpha05](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0-alpha05) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.2.0-alpha02` | [Navigation3 1.2.0-alpha04](https://developer.android.com/jetpack/androidx/releases/navigation3#1.2.0-alpha04) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.12.0-rc01 (August 2026)
+
+_Changes since 1.12.0-beta03_
+
+## Highlights
+
+### Desktop
+
+- MCP server was introduced for Compose Hot Reload that enables AI agents to interact with a running Compose application in real time [#5671](https://github.com/JetBrains/compose-multiplatform/pull/5671)
+
+## Features
+
+### Desktop
+
+- Update bundled Compose Hot Reload version to [1.2.0](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.2.0) [#5671](https://github.com/JetBrains/compose-multiplatform/pull/5671)
+
+## Fixes
+
+### iOS
+
+- _(prerelease fix)_ Fix application build when using old Xcode 16 SDK: the `_OBJC_CLASS_$_UIViewLayoutRegion` symbol is now resolved at runtime [#3278](https://github.com/JetBrains/compose-multiplatform-core/pull/3278)
+
+### Desktop
+
+- Fix crash when starting a selection beyond the last text in a SelectionContainer [#3270](https://github.com/JetBrains/compose-multiplatform-core/pull/3270)
+
+### Web
+
+- _(prerelease fix)_ Virtual keyboard gets hidden after a long tap on the text field [#3276](https://github.com/JetBrains/compose-multiplatform-core/pull/3276)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.12.0-rc01`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.12.0-rc01` | [Runtime 1.12.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0-rc01) |
+| UI | `org.jetbrains.compose.ui:ui*:1.12.0-rc01` | [UI 1.12.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0-rc01) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.12.0-rc01` | [Foundation 1.12.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.0-rc01) |
+| Material | `org.jetbrains.compose.material:material*:1.12.0-rc01` | [Material 1.12.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.0-rc01) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.12.0-alpha03` | [Material3 1.5.0-alpha22](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha22) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-beta02` | [Material3 Adaptive 1.3.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-beta02) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0-alpha02` | [Navigation 2.10.0-alpha05](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0-alpha05) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.2.0-alpha02` | [Navigation3 1.2.0-alpha04](https://developer.android.com/jetpack/androidx/releases/navigation3#1.2.0-alpha04) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.12.0-beta03 (July 2026)
+
+_Changes since 1.12.0-beta02_
+
+## Features
+
+### Desktop
+
+- _(prerelease fix)_ Bump Compose Hot Reload to [1.2.0-rc01](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.2.0-rc01) [#5643](https://github.com/JetBrains/compose-multiplatform/pull/5643)
+
+## Fixes
+
+### iOS
+
+- _(prerelease fix)_ Fix crash when cancelling text input [#3208](https://github.com/JetBrains/compose-multiplatform-core/pull/3208)
+- Fix rare crash that occurs when iOS accesses a disposed AccessibilityElement [#3214](https://github.com/JetBrains/compose-multiplatform-core/pull/3214)
+- Fix crash on iOS 14 caused by referencing `CAFrameRateRangeDefault`, which is only available on iOS 15+ [#3219](https://github.com/JetBrains/compose-multiplatform-core/pull/3219)
+- _(prerelease fix)_ Fix an issue where taps near the screen edge could be missed when the back-swipe gesture recognizer was tracking touches [#3220](https://github.com/JetBrains/compose-multiplatform-core/pull/3220)
+
+### Desktop
+
+- _(prelease fix)_ Fix "Desktop release build fails with VerifyError: Bad return type" [#5652](https://github.com/JetBrains/compose-multiplatform/pull/5652)
+
+### Web
+
+- Fix a regression in scrolling when ComposeViewport is embedded in HTML scrollable container [#3221](https://github.com/JetBrains/compose-multiplatform-core/pull/3221)
+- Fix `div#cmp_a11y_root` having 0×0 dimensions on Compose for Web (Kotlin/WASM), which made Compose content invisible to hit-test-based accessibility tools such as Accessibility Inspector and Appium. The a11y container is now sized to match the canvas and stays in sync on resize [#3226](https://github.com/JetBrains/compose-multiplatform-core/pull/3226)
+- Fixed the hidden software keyboard in mobile browsers in focused text fields [#3235](https://github.com/JetBrains/compose-multiplatform-core/pull/3235)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.12.0-beta03`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.12.0-beta03` | [Runtime 1.12.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0-beta02) |
+| UI | `org.jetbrains.compose.ui:ui*:1.12.0-beta03` | [UI 1.12.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0-beta02) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.12.0-beta03` | [Foundation 1.12.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.0-beta02) |
+| Material | `org.jetbrains.compose.material:material*:1.12.0-beta03` | [Material 1.12.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.0-beta02) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.12.0-alpha03` | [Material3 1.5.0-alpha22](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha22) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-beta02` | [Material3 Adaptive 1.3.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-beta02) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) | 
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0-alpha02` | [Navigation 2.10.0-alpha05](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0-alpha05) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.2.0-alpha02` | [Navigation3 1.2.0-alpha04](https://developer.android.com/jetpack/androidx/releases/navigation3#1.2.0-alpha04) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.12.0-beta02 (July 2026)
+
+_Changes since 1.12.0-beta01_
+
+## Features
+
+### Multiple Platforms
+
+- _(prerelease fix)_ The `isClearFocusOnMouseDownEnabled` flag is now `false` by default [#3162](https://github.com/JetBrains/compose-multiplatform-core/pull/3162)
+- Implemented `ComposeUiTest.runWithoutImplicitWait` [#3170](https://github.com/JetBrains/compose-multiplatform-core/pull/3170)
+
+### Desktop
+
+- _(prerelease fix)_ Bump Compose Hot Reload to [#5632](https://github.com/JetBrains/compose-multiplatform/pull/5632) [1.2.0-beta01](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.2.0-beta01)
+
+## Fixes
+
+### Multiple Platforms
+
+- _(prerelease fix)_ Fix printing `GlobalSnapshotManager` concurrent registrations warning during creation of `Popup`/`Dialog` on iOS and Desktop with custom `compose.layers.type` [#3156](https://github.com/JetBrains/compose-multiplatform-core/pull/3156)
+
+### iOS
+
+- Fix an issue where `ComposeUIViewController` might fail to load its content when placed inside a SwiftUI view [#3159](https://github.com/JetBrains/compose-multiplatform-core/pull/3159)
+- Fix UIKit back gesture briefly dispatched drag input to Compose content, causing UI like navigation drawers to appear during back navigation [#3192](https://github.com/JetBrains/compose-multiplatform-core/pull/3192)
+- _(prerelease fix)_ Fix frame drops when dragging scrollable content [#3194](https://github.com/JetBrains/compose-multiplatform-core/pull/3194)
+- Fix iOS swipe-back behavior in RTL layouts [#3196](https://github.com/JetBrains/compose-multiplatform-core/pull/3196)
+- Fixed a crash that could occur when inserting text via Scribble (Apple Pencil) in TextFields with `usingNativeTextInput` set to `true` [#3201](https://github.com/JetBrains/compose-multiplatform-core/pull/3201)
+
+### Desktop
+
+- Fixed a crash when encountering a `null` accessible child in the Swing hierarchy while looking for a component to switch a11y focus to, after the currently focused a11y component has been removed [#3158](https://github.com/JetBrains/compose-multiplatform-core/pull/3158)
+- Fixed popups/dialogs staying on top of other windows with `compose.layers.type=WINDOW` [#3153](https://github.com/JetBrains/compose-multiplatform-core/pull/3153)
+- On Windows and macOS, `isSystemInDarkTheme` will now return dynamic values as the OS theme changes, causing any callers to recompose. This is done by polling the system in the background once a second. This behavior can be controlled by setting `ComposeUiFlags.pollSystemTheme` [#3063](https://github.com/JetBrains/compose-multiplatform-core/pull/3063)
+
+### Web
+
+- Fix of tofu symbols during a first draw in TextFields with unknown symbols [#3182](https://github.com/JetBrains/compose-multiplatform-core/pull/3182)
+- Fixes tofu symbols in the second, third etc texts on a page with an equal text [#3181](https://github.com/JetBrains/compose-multiplatform-core/pull/3181)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.12.0-beta02`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.12.0-beta02` | [Runtime 1.12.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0-beta02) | 
+| UI | `org.jetbrains.compose.ui:ui*:1.12.0-beta02` | [UI 1.12.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0-beta02) | 
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.12.0-beta02` | [Foundation 1.12.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.0-beta02) |
+| Material | `org.jetbrains.compose.material:material*:1.12.0-beta02` | [Material 1.12.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.0-beta02) | 
+| Material3 | `org.jetbrains.compose.material3:material3*:1.12.0-alpha03` | [Material3 1.5.0-alpha22](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha22) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-beta02` | [Material3 Adaptive 1.3.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-beta02) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) | 
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0-alpha02` | [Navigation 2.10.0-alpha05](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0-alpha05) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.2.0-alpha02` | [Navigation3 1.2.0-alpha04](https://developer.android.com/jetpack/androidx/releases/navigation3#1.2.0-alpha04) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.12.0-beta01 (June 2026)
+
+_Changes since 1.12.0-alpha02_
+
+## Migration Notes
+
+### Multiple Platforms
+
+- Deprecation level of `NativeCanvas`, `NativePaint` typealiases and related methods has been changed to `ERROR` [#3127](https://github.com/JetBrains/compose-multiplatform-core/pull/3127)
+
+## Features
+
+### Multiple Platforms
+
+- Support `LayerOutsets` to `GraphicsLayer` & `Modifier.graphicsLayer` which can be used to increase the visual bounds of the layer beyond its measured size. This can be used to avoid the implicit `clipToBounds` behavior when the layer is promoted to an offscreen buffer [#3144](https://github.com/JetBrains/compose-multiplatform-core/pull/3144)
+- Support `MeshGradientPainter` in `Modifier.paint` [#3143](https://github.com/JetBrains/compose-multiplatform-core/pull/3143)
+
+### iOS
+
+- Support `VerbatimTtsAnnotation` and `LocaleList` attributes in accessibility VoiceOver [#3145](https://github.com/JetBrains/compose-multiplatform-core/pull/3145)
+
+### Desktop
+
+- _(prerelease fix)_ Bump Compose Hot Reload to [1.2.0-alpha02](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.2.0-alpha02) [#5620](https://github.com/JetBrains/compose-multiplatform/pull/5620)
+
+## Fixes
+
+### Multiple Platforms
+
+- `ComposeUiTest` idle handling (`waitForIdle`/`awaitIdle`/`runOnIdle`) now matches Android: idleness is reached once composition, measure, and layout have settled (a pending draw is still flushed before returning). As a result, `hasPendingWork()` reflects composition/measure/layout state, and with `mainClock.autoAdvance = false` waiting now settles pending measure/layout [#3108](https://github.com/JetBrains/compose-multiplatform-core/pull/3108)
+- Fix crash in method setComposingRegion when calling it with inverted or invalid region [#3112](https://github.com/JetBrains/compose-multiplatform-core/pull/3112)
+
+### iOS
+
+- `ViewModel` now receives `onCleared` call when Compose Container is deallocated [#3118](https://github.com/JetBrains/compose-multiplatform-core/pull/3118)
+- Fix incorrect frames order during high load rendering [#3122](https://github.com/JetBrains/compose-multiplatform-core/pull/3122)
+- Fix swipe-back gesture conflict with horizontally scrollable components like `HorizontalPager` [#3116](https://github.com/JetBrains/compose-multiplatform-core/pull/3116)
+
+### Desktop
+
+- _(prerelease fix)_ Fixed `getMinimumSize` and `getMaximumSize` in `ComposePanel` to not assume `UnspecifiedDimension` by default [#3114](https://github.com/JetBrains/compose-multiplatform-core/pull/3114)
+- Fixed the native keyCode for `Key.NumPadDot` to the correct `KeyEvent.VK_DECIMAL` [#3142](https://github.com/JetBrains/compose-multiplatform-core/pull/3142)
+- Fixed `LayoutCoordinates` conversion to window/screen space in popups/dialogs with `compose.layers.type=WINDOW` [#3154](https://github.com/JetBrains/compose-multiplatform-core/pull/3154)
+
+### Web
+
+- Added precise trackpad gesture detection in Chrome via heuristic methods [#3123](https://github.com/JetBrains/compose-multiplatform-core/pull/3123)
+- Deliver both scroll axes in wheel events (fix diagonal scroll) [#3147](https://github.com/JetBrains/compose-multiplatform-core/pull/3147)
+- Web: retry loading fallback fonts in case of network errors [#3152](https://github.com/JetBrains/compose-multiplatform-core/pull/3152)
+
+### Resources
+
+- Support BCP 47 script (`values-b+sr+Latn`, `values-b+zh+Hans`) and numeric region (`values-b+es+419`) qualifiers, including multi-segment locales and trailing theme/density qualifiers, in `commonMain` resource folders [#5582](https://github.com/JetBrains/compose-multiplatform/pull/5582)
+- Web: fixed a app crash when a resource fetch is failed [#5627](https://github.com/JetBrains/compose-multiplatform/pull/5627)
+
+### Gradle Plugin
+
+- Add clear error message if JS browser tests configuration for Compose UI is invalid (doesn't have declared an executable binary) [#5628](https://github.com/JetBrains/compose-multiplatform/pull/5628)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.12.0-beta01`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.12.0-beta01` | [Runtime 1.12.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0-beta01) |
+| UI | `org.jetbrains.compose.ui:ui*:1.12.0-beta01` | [UI 1.12.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0-beta01) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.12.0-beta01` | [Foundation 1.12.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.0-beta01) |
+| Material | `org.jetbrains.compose.material:material*:1.12.0-beta01` | [Material 1.12.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.0-beta01) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.12.0-alpha03` | [Material3 1.5.0-alpha22](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha22) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-beta02` | [Material3 Adaptive 1.3.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-beta02) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0-rc01` | [Lifecycle 2.11.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0-alpha02` | [Navigation 2.10.0-alpha05](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0-alpha05) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.2.0-alpha02` | [Navigation3 1.2.0-alpha04](https://developer.android.com/jetpack/androidx/releases/navigation3#1.2.0-alpha04) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+---
+
+# 1.12.0-alpha02 (June 2026)
+
+_Changes since 1.12.0-alpha01_
+
+## Migration Notes
+
+### Desktop
+
+- If your `ComposePanel`, `ComposeWindow` or `ComposeDialog` content can not be measured in infinite constraints (e.g. `Modifier.verticalScroll`) on a certain axis, you should provide a fixed size for that axis by calling `ComposePanel.setPreferredSize` with a `Dimension` that has a fixed size (on that axis) [#3055](https://github.com/JetBrains/compose-multiplatform-core/pull/3055)
+
+## Features
+
+### iOS
+
+- Add the 'Select' item on the context menu for the text fields [#3081](https://github.com/JetBrains/compose-multiplatform-core/pull/3081)
+- Add `NSLocale.toComposeLocale()` API to create `Locale` from platform `NSLocale` [#3103](https://github.com/JetBrains/compose-multiplatform-core/pull/3103)
+
+### Desktop
+
+- It is now possible to control the way `ComposePanel`, `ComposeWindow` and `ComposeDialog` compute their minimum (only `ComposePanel`), preferred and maximum (only `ComposePanel`) sizes, by setting the corresponding property to a `Dimension` with a special `UNSPECIFIED_DIMENSION_VALUE` on the axis that should be determined by the content [#3055](https://github.com/JetBrains/compose-multiplatform-core/pull/3055)
+- The default ProGuard version is set to 7.8.0 [#5613](https://github.com/JetBrains/compose-multiplatform/pull/5613)
+- _(prerelease fix)_ Bump Compose Hot Reload to [1.2.0-alpha01](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.2.0-alpha01) [#5613](https://github.com/JetBrains/compose-multiplatform/pull/5613)
+
+### Web
+
+- Noto fonts is being loaded automatically for unresolved symbols on Web [#3010](https://github.com/JetBrains/compose-multiplatform-core/pull/3010)
+
+## Fixes
+
+### Multiple Platforms
+
+- Fix `DatePickerDialog`'s `confirmButton` and `dismissButton` display order on iOS, Desktop, Kotlin/JS and Kotlin/Wasm not consistent with Material Design guidance [#3048](https://github.com/JetBrains/compose-multiplatform-core/pull/3048)
+- Fixed a deep bug in matrix computation which caused pointer hit-paths to not be computed correctly sometimes, leading to elements that could not be interacted with via the mouse or touch [#3053](https://github.com/JetBrains/compose-multiplatform-core/pull/3053)
+- Fixed a crash in RTL text cursor positioning when paragraphs contain newlines followed by emojis or combining marks [#3056](https://github.com/JetBrains/compose-multiplatform-core/pull/3056)
+
+### iOS
+
+- Fix application build when using old Xcode 16  SDK [#3054](https://github.com/JetBrains/compose-multiplatform-core/pull/3054)
+- Fix an issue where the Compose does not receive key events when initially created [#3066](https://github.com/JetBrains/compose-multiplatform-core/pull/3066)
+- Fix issue when `BasicTextField` does not show context menu after long press [#3080](https://github.com/JetBrains/compose-multiplatform-core/pull/3080)
+- Fix symbols duplication on keyboard paste hotkeys [#3067](https://github.com/JetBrains/compose-multiplatform-core/pull/3067)
+- Focusable nodes inside merged semantics remain focusable [#3089](https://github.com/JetBrains/compose-multiplatform-core/pull/3089)
+- Fix content jump at the beginning of a swipe back gesture [#3101](https://github.com/JetBrains/compose-multiplatform-core/pull/3101)
+
+### Web
+
+- Fix an unexected crash in A11Y: `Node $id not found` [#3057](https://github.com/JetBrains/compose-multiplatform-core/pull/3057)
+- Fixed pointer state remaining active when the browser cancels a pointer via `pointercancel` (system gestures, palm rejection, device disconnect, etc.) [#3036](https://github.com/JetBrains/compose-multiplatform-core/pull/3036)
+
+### Resources
+
+- Fix an issue when resource loading might be cancelled and UI became empty [#5617](https://github.com/JetBrains/compose-multiplatform/pull/5617)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.12.0-alpha02`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.12.0-alpha02` | [Runtime 1.12.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0-alpha03) |
+| UI | `org.jetbrains.compose.ui:ui*:1.12.0-alpha02` | [UI 1.12.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0-alpha03) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.12.0-alpha02` | [Foundation 1.12.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.0-alpha03) |
+| Material | `org.jetbrains.compose.material:material*:1.12.0-alpha02` | [Material 1.12.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.0-alpha03) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.12.0-alpha02` | [Material3 1.5.0-alpha20](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha20) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-beta02` | [Material3 Adaptive 1.3.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-beta02) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0-beta02` | [Lifecycle 2.11.0-beta02](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0-beta02) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0-alpha02` | [Navigation 2.10.0-alpha05](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0-alpha05) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.2.0-alpha01` | [Navigation3 1.2.0-alpha03](https://developer.android.com/jetpack/androidx/releases/navigation3#1.2.0-alpha03) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.11.1 (June 2026)
+
+_Changes since 1.11.0_
+
+## Fixes
+
+### iOS
+
+- Fix element selection with Full Keyboard Access [#3043](https://github.com/JetBrains/compose-multiplatform-core/pull/3043)
+
+### Web
+
+- Fix an unexpected crash in A11Y: `Node $id not found` [#3065](https://github.com/JetBrains/compose-multiplatform-core/pull/3065)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.11.1`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.11.1` | [Runtime 1.11.2](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.11.2) |
+| UI | `org.jetbrains.compose.ui:ui*:1.11.1` | [UI 1.11.2](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.11.2) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.11.1` | [Foundation 1.11.2](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.11.2) |
+| Material | `org.jetbrains.compose.material:material*:1.11.1` | [Material 1.11.2](https://developer.android.com/jetpack/androidx/releases/compose-material#1.11.2) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.11.0-alpha07` | [Material3 1.5.0-alpha17](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha17) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha07` | [Material3 Adaptive 1.3.0-alpha10](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha10) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0-beta01` | [Lifecycle 2.11.0-beta01](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0-beta01) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.2` | [Navigation 2.9.7](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.7) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.1.1` | [Navigation3 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigation3#1.1.1) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.12.0-alpha01 (May 2026)
+
+_Changes since 1.11.0_
+
+## Migration Notes
+
+### Desktop
+
+- The `background` parameter of `SwingPanel` has been deprecated. Instead set the background manually in the `factory` method. There's a new (experimental) `Color.toAwtColor()` function to convert Compose color objects to AWT ones [#3024](https://github.com/JetBrains/compose-multiplatform-core/pull/3024)
+
+## Features
+
+### Multiple Platforms
+
+- Update Skia to m148 [#3028](https://github.com/JetBrains/compose-multiplatform-core/pull/3028)
+- Add `blockPointerInputOutside` flag to `PopupProperties` to support not-blocking pointer inputs outside of focusable `Popup`s [#2992](https://github.com/JetBrains/compose-multiplatform-core/pull/2992)
+
+### iOS
+
+- Support `LiveRegion` semantics in Accessibility [#2944](https://github.com/JetBrains/compose-multiplatform-core/pull/2944)
+- The selection handles now match the style of iOS [#2991](https://github.com/JetBrains/compose-multiplatform-core/pull/2991)
+
+### Desktop
+
+- The parent AWT window of a composition is now available via `LocalAwtWindow.current` [#3007](https://github.com/JetBrains/compose-multiplatform-core/pull/3007)
+- Implemented a new, experimental, `WindowState` API [#2938](https://github.com/JetBrains/compose-multiplatform-core/pull/2938)
+
+### Web
+
+- Support for [Modifier.keepScreenOn](https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier#(androidx.compose.ui.Modifier).keepScreenOn()) for web using Screen Wake Lock API [#2784](https://github.com/JetBrains/compose-multiplatform-core/pull/2784)
+- Support haptic feedback on web targets [#3045](https://github.com/JetBrains/compose-multiplatform-core/pull/3045)
+
+### Navigation
+
+- Improved iOS specific default navigation transactions in Nav2 [#3023](https://github.com/JetBrains/compose-multiplatform-core/pull/3023)
+- Web and Desktop default navigation transactions are set to `None` in Nav2 [#3023](https://github.com/JetBrains/compose-multiplatform-core/pull/3023)
+
+## Fixes
+
+### iOS
+
+- Fix a conflict with external bundled Skia libraries [#3008](https://github.com/JetBrains/compose-multiplatform-core/pull/3008)
+- Fix incorrect scaling and positioning of interop `UIKitView` / `UIKitViewController` element when `LocalDensity` is modified. This change does not affect scaling of `factory` content: `UIView` / `UIViewController` [#3037](https://github.com/JetBrains/compose-multiplatform-core/pull/3037)
+- Fix issue where `BasicTextField` reported inconsistent changes between Android and iOS [#2990](https://github.com/JetBrains/compose-multiplatform-core/pull/2990)
+- Fix issue where a `BasicTextField` with `InputTransformation` may use the incorrect internal text state [#2990](https://github.com/JetBrains/compose-multiplatform-core/pull/2990)
+- Fix elements selection with Full Keyboard Access [#3038](https://github.com/JetBrains/compose-multiplatform-core/pull/3038)
+
+### Desktop
+
+- [`ComposePanel` in Swing rendering mode] Fix Metal offscreen rendering crash when drawing to a Software renderer [#3008](https://github.com/JetBrains/compose-multiplatform-core/pull/3008)
+- Fix `SwingPanel` size not scaling according to `LocalDensity`. Note that this doesn't scale the Swing content of the `SwingPanel` [#3033](https://github.com/JetBrains/compose-multiplatform-core/pull/3033)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.12.0-alpha01`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack                                                                                                                   |
+|---------------|-------------|------------------------------------------------------------------------------------------------------------------------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.12.0-alpha01` | [Runtime 1.12.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0-alpha02)                   |
+| UI | `org.jetbrains.compose.ui:ui*:1.12.0-alpha01` | [UI 1.12.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.12.0-alpha02)                             |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.12.0-alpha01` | [Foundation 1.12.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.12.0-alpha02)             |
+| Material | `org.jetbrains.compose.material:material*:1.12.0-alpha01` | [Material 1.12.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.0-alpha02)                 |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.12.0-alpha01` | [Material3 1.5.0-alpha19](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha19)                 |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-beta01` | [Material3 Adaptive 1.3.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-beta01) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0-beta01` | [Lifecycle 2.11.0-beta01](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0-beta01)                         |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.10.0-alpha01` | [Navigation 2.10.0-alpha03](https://developer.android.com/jetpack/androidx/releases/navigation#2.10.0-alpha03)                              |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.1.1` | [Navigation3 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigation3#1.1.1)                                     |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1)                            |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0)                                       |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1)                                        |
+
+---
+
+# 1.11.0 (May 2026)
+
+_Changes since 1.10.3_
+
+## Breaking Changes
+
+### Multiple Platforms
+
+- To decouple common Compose graphics APIs from direct Skia/Skiko types, non-Android `Shader` is now a dedicated Compose wrapper type. Since it's not an ABI-compatible change, you might need to update some libraries that use this API to newer, compatible versions. Migration: [#2810](https://github.com/JetBrains/compose-multiplatform-core/pull/2810)
+  - If you pass raw Skia/Skiko shaders into Compose APIs, wrap with `SkShader.asComposeShader()`.
+  - If you need low-level Skia/Skiko access from Compose Shader, use `Shader.skiaShader` extension.
+
+### iOS
+
+- `Dialog` and `Popup` container views are now located on a system transition view above the root view controller, but below modally presented view controllers. This may affect presentation of interop view controllers [#2833](https://github.com/JetBrains/compose-multiplatform-core/pull/2833)
+
+## Migration Notes
+
+### Multiple Platforms
+
+- The project has migrated to Kotlin language version and API version `2.2`. The projects depending on Compose Multiplatform need to use the same version or newer [#2614](https://github.com/JetBrains/compose-multiplatform-core/pull/2614)
+- `navigation-runtime`, `navigation-common` no longer provide `androidx.collection` as an `api` transitive dependency. If your project doesn't compile with unresolved `androidx.collection...` classes add `implementation("androidx.collection:collection:1.5.0")`. This change is required to avoid differences with the original Jetpack libraries and allow reusing the same code without additional changes needed [#2749](https://github.com/JetBrains/compose-multiplatform-core/pull/2749)
+- Kotlin 2.3 is required for native and web platforms [#2755](https://github.com/JetBrains/compose-multiplatform-core/pull/2755)
+- `Key.Home` has been deprecated, as it has been incorrectly mapped to the keyboard "Home" key. Use `Key.MoveHome` instead [#2801](https://github.com/JetBrains/compose-multiplatform-core/pull/2801)
+- `androidx.compose.ui.graphics.NativePaint` and `androidx.compose.ui.graphics.NativeCanvas` typealiases are deprecated, use direct references to native types instead [#2802](https://github.com/JetBrains/compose-multiplatform-core/pull/2802)
+- `Paint.asFrameworkPaint()` was replaced with `Paint.skiaPaint` extension to avoid exposing a platform type into `commonMain` sourceset via `typealias` [#2802](https://github.com/JetBrains/compose-multiplatform-core/pull/2802)
+- `RenderEffect.asSkiaImageFilter()` was replaced with `RenderEffect.skiaImageFilter` extension to avoid exposing a platform type into `commonMain` types [#2809](https://github.com/JetBrains/compose-multiplatform-core/pull/2809)
+- Deprecate `Canvas.nativeCanvas` extension in favor of `Canvas.skiaCanvas` to avoid ambiguity [#2809](https://github.com/JetBrains/compose-multiplatform-core/pull/2809)
+- `runComposeUiTest`, `runSkikoComposeUiTest`, `runDesktopComposeUiTest` are deprecated in favor v2 versions [#2919](https://github.com/JetBrains/compose-multiplatform-core/pull/2919)
+
+### iOS
+
+- `parallelRendering` flag now enabled by default [#2732](https://github.com/JetBrains/compose-multiplatform-core/pull/2732)
+- Compose Multiplatform doesn't support Apple x86_64 targets anymore due to [deprecation in Kotlin](https://youtrack.jetbrains.com/issue/KT-81596) [#5514](https://github.com/JetBrains/compose-multiplatform/pull/5514)
+
+### Web
+
+- Renamed `WebElementView` to `HtmlElementView` to better reflect its HTML-specific purpose [#2636](https://github.com/JetBrains/compose-multiplatform-core/pull/2636)
+- `WebElementView` has been deprecated in favor of `HtmlElementView` [#2641](https://github.com/JetBrains/compose-multiplatform-core/pull/2641)
+- Kotlin 2.3.20 is required when using Compose Multiplatform with Kotlin/JS or Kotlin/Wasm [#2918](https://github.com/JetBrains/compose-multiplatform-core/pull/2918)
+
+### Navigation
+
+- A deprecated `suspend fun Window.bindToNavigation` method has been removed [#2675](https://github.com/JetBrains/compose-multiplatform-core/pull/2675)
+
+## Features
+
+### Multiple Platforms
+
+- Clicking outside of any focusable node using the mouse will now clear focus from the currently focused node, if any. This behavior can be disabled by setting `isClearFocusOnMouseDownEnabled = false` in `ComposePanel`, `ComposeWindow` or `ComposeDialog` [#2533](https://github.com/JetBrains/compose-multiplatform-core/pull/2533)
+- Migrate window insets padding modifiers from `composed` API to `InsetsPaddingModifierNode` [#2572](https://github.com/JetBrains/compose-multiplatform-core/pull/2572)
+- Add enter end exit animation for `Dialog`. It can be disabled via `DialogProperties.animateTransition` or via global feature flag `ComposeUiFlags.isDialogAnimationEnabled` [#2596](https://github.com/JetBrains/compose-multiplatform-core/pull/2596)
+- Update Skia to m144 [#2779](https://github.com/JetBrains/compose-multiplatform-core/pull/2779)
+- Support v2 Compose UI Tests APIs on non-android targets which uses `StandardTestDispatcher` by default instead of `UnconfinedTestDispatcher` [#2919](https://github.com/JetBrains/compose-multiplatform-core/pull/2919)
+- Support a customization of `effectContext` in Compose UI tests [#2919](https://github.com/JetBrains/compose-multiplatform-core/pull/2919)
+- Implement drag-to-scroll in `SelectionContainer`. When the mouse pointer is dragged outside the element while selecting text, the text element will be scrolled accordingly. Note that this requires wrapping the content in a scrolling container/modifier, e.g. `Modifier.verticalScroll` [#2979](https://github.com/JetBrains/compose-multiplatform-core/pull/2979)
+
+### iOS
+
+- Added a new `ComposeUIView` API enabling Compose embedding in view hierarchy [#2589](https://github.com/JetBrains/compose-multiplatform-core/pull/2589)
+- Add ability to adjust `isClearFocusOnMouseDownEnabled` in the `configure` lambda when creating Compose components [#2644](https://github.com/JetBrains/compose-multiplatform-core/pull/2644)
+- Support semantics for links in text [#2649](https://github.com/JetBrains/compose-multiplatform-core/pull/2649)
+- Popups and Dialogs now use the same interface orientation and status bar behaviour as the root view controller on the window [#2686](https://github.com/JetBrains/compose-multiplatform-core/pull/2686)
+- Add support for tvOS Siri Remote button events (Select, Menu, Play/Pause) [#2717](https://github.com/JetBrains/compose-multiplatform-core/pull/2717)
+- Adds an opt-in **Native iOS Text Input** mode for Compose `BasicTextField` (both `TextFieldValue` and `TextFieldState`) enabled via `PlatformImeOptions.usingNativeTextInput(enabled)` in iOS source set [#2602](https://github.com/JetBrains/compose-multiplatform-core/pull/2602)
+- With the native iOS text input flag set to `true`, `BasicTextField` uses native UIKit editing and interaction, including: [#2602](https://github.com/JetBrains/compose-multiplatform-core/pull/2602)
+  - Native caret placement and movement (tap-to-place caret, spacebar caret movement, “ghost caret”)
+  - Native magnifier
+  - Native selection gestures (double-tap word selection, triple-tap paragraph selection) and iOS-like selection UI (region + handles)
+  - Native context menu behavior is supported for both the legacy and the new context menu (`isNewContextMenu = true`) configurations.
+  - Native context menu behavior when interacting with the caret, selection region, or selection handles
+  - Native text field context menu actions (e.g. Translate, Look Up, Share) (not available without this mode)
+  - Autocorrect / typo replacement support
+  - Autofill support for text fields, including filling from saved passwords one field at a time
+- Support automatic sizing for Auto Layout–based views together with supporting explicit remeasurement via `rememberUIKitInteropRemeasureRequester()` + `Modifier.remeasureRequester(...)` with `UIKitInteropRemeasureRequester.requestRemeasure()` for propagating UIKit-side size changes to Compose [#2797](https://github.com/JetBrains/compose-multiplatform-core/pull/2797)
+
+### Desktop
+
+- Allow specifying AWT `AccessibleRole` directly via `SemanticsPropertyReceiver.awtRole` [#2577](https://github.com/JetBrains/compose-multiplatform-core/pull/2577)
+- Menu items in the context menu for text fields and `SelectionContainer` can now be disabled [#2617](https://github.com/JetBrains/compose-multiplatform-core/pull/2617)
+- Cleanup old unpacked binaries from `~/.skiko` (this folder is used if the application is launched via `./gradlew run`). Use `skiko.data.cleanup.days` to configure the retention period in days [#2645](https://github.com/JetBrains/compose-multiplatform-core/pull/2645)
+- It is now possible to configure the mouse-wheel propagation-to-parent behavior per `ComposePanel` via `ComposePanel.redispatchUnconsumedMouseWheelEvents` flag [#2659](https://github.com/JetBrains/compose-multiplatform-core/pull/2659)
+- [Linux] Improve window dragging experience when using `WindowDraggableArea` on Linux with JetBrains Runtime [#2674](https://github.com/JetBrains/compose-multiplatform-core/pull/2674)
+- `singleWindowApplication` content's receiver now subclasses `ApplicationScope` too, allowing to programmatically exit the app [#2703](https://github.com/JetBrains/compose-multiplatform-core/pull/2703)
+- New compile-time warnings for invalid ui/menu composable mixing that previously failed only at runtime [#2777](https://github.com/JetBrains/compose-multiplatform-core/pull/2777)
+
+### Web
+
+- Add `isClearFocusOnMouseDownEnabled` in `ComposeViewportConfiguration` to configure the focus behaviour on mouse press [#2781](https://github.com/JetBrains/compose-multiplatform-core/pull/2781)
+
+### Gradle Plugin
+
+- Add a compatibility check for runtime libraries to ensure consistency with the expected Compose version [#5485](https://github.com/JetBrains/compose-multiplatform/pull/5485)
+- Add a compatibility check for skiko libraries to ensure consistency [#5541](https://github.com/JetBrains/compose-multiplatform/pull/5541)
+
+### Navigation
+
+- Add `unveilIn` and `veilOut` animations to default iOS transition specs in Navigation3 [#2655](https://github.com/JetBrains/compose-multiplatform-core/pull/2655)
+
+## Fixes
+
+### Multiple Platforms
+
+- Fixed exception thrown when using `Bullets` with `Em` units [#2667](https://github.com/JetBrains/compose-multiplatform-core/pull/2667)
+- Fix window insets consumption in system window insets padding modifiers [#2665](https://github.com/JetBrains/compose-multiplatform-core/pull/2665)
+- `Ctrl+Home`/`Ctrl+End` or `Cmd+Home`/`Cmd+End` shortcuts should now work correctly in text fields [#2931](https://github.com/JetBrains/compose-multiplatform-core/pull/2931)
+- Fix mouse-clicks being missed occasionally (typically when using Apple's Magic Mouse) [#2975](https://github.com/JetBrains/compose-multiplatform-core/pull/2975)
+- Fix crash when pressing up/down keys in an open context menu [#2976](https://github.com/JetBrains/compose-multiplatform-core/pull/2976)
+- Fix crash when selecting text right-to-left and then typing a character via IME [#2983](https://github.com/JetBrains/compose-multiplatform-core/pull/2983)
+
+### iOS
+
+- Fix incorrectly consumed insets in `ModalBottomSheet` [#2572](https://github.com/JetBrains/compose-multiplatform-core/pull/2572)
+- The rendering queue is running with the highest priority when `parallelRendering` is enabled [#2623](https://github.com/JetBrains/compose-multiplatform-core/pull/2623)
+- Fix ability to place Compose inside the SwiftUI `Form` view [#2589](https://github.com/JetBrains/compose-multiplatform-core/pull/2589)
+- Fix the traversal order of accessibility nodes where a parent node may follow its child node [#2643](https://github.com/JetBrains/compose-multiplatform-core/pull/2643)
+- Fix crash when closing popup simultaneously with back navigation [#2651](https://github.com/JetBrains/compose-multiplatform-core/pull/2651)
+- Fix the issue where the keyboard may focus on the wrong container and become stuck [#2652](https://github.com/JetBrains/compose-multiplatform-core/pull/2652)
+- Fix issue where the first frame may not be rendered on Compose container appearance [#2683](https://github.com/JetBrains/compose-multiplatform-core/pull/2683)
+- Fix crash when manually posting `UIKeyboardWillHideNotification` without `userInfo` [#2713](https://github.com/JetBrains/compose-multiplatform-core/pull/2713)
+- Fix an ability to use `scrollsToTop` for native `UIScrollView`s [#2705](https://github.com/JetBrains/compose-multiplatform-core/pull/2705)
+- Fix crash in `MetalRedrawer` that occurs when `Popup` or `Dialog` box opens and closes quickly [#2756](https://github.com/JetBrains/compose-multiplatform-core/pull/2756)
+- Fix hit test for Accessibility Elements [#2760](https://github.com/JetBrains/compose-multiplatform-core/pull/2760)
+- Fix crashes when `parallelRendering` is enabled [#2732](https://github.com/JetBrains/compose-multiplatform-core/pull/2732)
+- Fix issues with custom context menu items on iOS 15 or earlier [#2771](https://github.com/JetBrains/compose-multiplatform-core/pull/2771)
+- Fix traffic lights overlapping content on iPad by adopting the new iOS 26 `LayoutRegion` API [#2555](https://github.com/JetBrains/compose-multiplatform-core/pull/2555)
+- The haptic feedback when selecting text now works closer to the way it does with iOS text fields [#2786](https://github.com/JetBrains/compose-multiplatform-core/pull/2786)
+- Fix an issue where `Popup` and `Dialog` may not close when clicked outside of their bounds [#2815](https://github.com/JetBrains/compose-multiplatform-core/pull/2815)
+- Fix crash caused by mouse hover [#2834](https://github.com/JetBrains/compose-multiplatform-core/pull/2834)
+- Fix an issue where the text cursor appeared in the wrong position when dragging it after selecting text [#2833](https://github.com/JetBrains/compose-multiplatform-core/pull/2833)
+- Fix an issue where selection handles were not rendered inside the magnifier [#2833](https://github.com/JetBrains/compose-multiplatform-core/pull/2833)
+- Fix an issue where popups and dialogs were displayed above a modally presented view controller [#2833](https://github.com/JetBrains/compose-multiplatform-core/pull/2833)
+- Traversal groups now convert into an additional node in the accessibility hierarchy [#2848](https://github.com/JetBrains/compose-multiplatform-core/pull/2848)
+- Fix `Cmd + C` (copy) event handling for the selected text wrapped in `SelectionContainer` when using a hardware keyboard [#2872](https://github.com/JetBrains/compose-multiplatform-core/pull/2872)
+- Fix the scrolling inertia issue when performing short scroll gestures [#2851](https://github.com/JetBrains/compose-multiplatform-core/pull/2851)
+- Fix an issue where a fling may occur unexpectedly when lifting a finger [#2851](https://github.com/JetBrains/compose-multiplatform-core/pull/2851)
+- Fix an issue with scrolling when scrollable content is displayed in modal view controller [#2883](https://github.com/JetBrains/compose-multiplatform-core/pull/2883)
+- Fix crash caused by the missing symbol `UIWindowSceneGeometry` on iOS 15 [#2924](https://github.com/JetBrains/compose-multiplatform-core/pull/2924)
+- The structure of accessibility elements is now better aligned with Android semantic nodes [#2916](https://github.com/JetBrains/compose-multiplatform-core/pull/2916)
+- Fix issues with accessibility elements not focusing at runtime [#2916](https://github.com/JetBrains/compose-multiplatform-core/pull/2916)
+- Fix `ModalBottomSheetDialog` content inset calculation [#2849](https://github.com/JetBrains/compose-multiplatform-core/pull/2849)
+
+### Desktop
+
+- Fix changing the pointer from one custom cursor to another [#2613](https://github.com/JetBrains/compose-multiplatform-core/pull/2613)
+- Fix exception/crash when pasting in `TextField` in headless mode [#2612](https://github.com/JetBrains/compose-multiplatform-core/pull/2612)
+- When there is no selection in `SelectionContainer`, the "Copy" menu item will be disabled [#2617](https://github.com/JetBrains/compose-multiplatform-core/pull/2617)
+- Fix unnecessary redraws caused by `WindowInsetsRulers` implementation using `RulerScope.coordinates.size` [#2628](https://github.com/JetBrains/compose-multiplatform-core/pull/2628)
+- [A11y, Windows] Fixed the accessibility hierarchy, allowing NVDA traversal commands to work correctly [#2637](https://github.com/JetBrains/compose-multiplatform-core/pull/2637)
+- [A11y] Correctly report focused status of a newly created, but already focused, node [#2637](https://github.com/JetBrains/compose-multiplatform-core/pull/2637)
+- [A11y] Correctly re-report focused state of focused node when the Compose container becomes focused, such as when the window is brought to the foreground [#2637](https://github.com/JetBrains/compose-multiplatform-core/pull/2637)
+- `org.jetbrains.compose.ui:ui-test` no longer depends on `com.google.truth:truth` [#2648](https://github.com/JetBrains/compose-multiplatform-core/pull/2648)
+- [macOS] Fixed [Crash: Failed assertion when MTLTextureDescriptor is greater than the maximum allowed size](https://youtrack.jetbrains.com/issue/SKIKO-950) [#2669](https://github.com/JetBrains/compose-multiplatform-core/pull/2669)
+- Fixed `ComposePanel` drawing the background that was set on it [#2670](https://github.com/JetBrains/compose-multiplatform-core/pull/2670)
+- Fixed `JPopupContextMenuRepresentation` to correctly recreate the menu when the `createMenu` argument changes [#2702](https://github.com/JetBrains/compose-multiplatform-core/pull/2702)
+- Fix accessibility focus continuing to highlight a removed element [#2695](https://github.com/JetBrains/compose-multiplatform-core/pull/2695)
+- [macOS] Fix Wubi input for `(Basic)TextField(TextFieldValue)` [#2722](https://github.com/JetBrains/compose-multiplatform-core/pull/2722)
+- [macOS, accessibility] Fix VoiceOver sometimes "clicking" the wrong button when a button click is triggered by the user [#2720](https://github.com/JetBrains/compose-multiplatform-core/pull/2720)
+-  [#2680](https://github.com/JetBrains/compose-multiplatform-core/pull/2680)
+- Fix `TextField` accessibility issue where `contentDescription` was ignored by screen readers (VoiceOver). `TextField` now properly uses `contentDescription` as the accessible name/label, making forms usable with assistive technologies [#2680](https://github.com/JetBrains/compose-multiplatform-core/pull/2680)
+- The coroutine context of `launchApplication` and `awaitApplication` is now correctly used in windows and dialogs of the application [#2742](https://github.com/JetBrains/compose-multiplatform-core/pull/2742)
+- Fix an issue with "Pinyin - Simplified" input in `BasicTextField(TextFieldState)` when the temporary (composed) english text was not removed when the composition is committed [#2763](https://github.com/JetBrains/compose-multiplatform-core/pull/2763)
+- Fix incorrect pointer Enter/Move events sometimes being sent immediately following the mouse pointer exiting the compose scene [#2750](https://github.com/JetBrains/compose-multiplatform-core/pull/2750)
+- Correctly react to numpad arrows, `NumPadPageUp`, `NumPadPageDown`, `NumPadHome` and `NumPadEnd` keys in text fields [#2800](https://github.com/JetBrains/compose-multiplatform-core/pull/2800)
+- Match key modifiers exactly (without ignoring the state of other modifiers) when determining the corresponding text field action/command. This also fixes inputting 'a' and 'z' diacritics (e.g. 'ą' and 'ż') in text fields on Windows [#2804](https://github.com/JetBrains/compose-multiplatform-core/pull/2804)
+- Fix the condition for hiding the tooltip in a `TooltipArea` on a pointer-exit event while the pointer is still inside the area [#2798](https://github.com/JetBrains/compose-multiplatform-core/pull/2798)
+- Some key shortcuts (e.g. shift-backspace, shift-delete on macOS) that previously didn't work in text fields now perform the correct action [#2827](https://github.com/JetBrains/compose-multiplatform-core/pull/2827)
+- [Windows] `Alt-backspace` now correctly performs undo action [#2870](https://github.com/JetBrains/compose-multiplatform-core/pull/2870)
+- Fix memory leak in dialogs with non-default `compose.layers.type` setting [#2864](https://github.com/JetBrains/compose-multiplatform-core/pull/2864)
+- [Accessibility] Improve performance of traversal groups with a large amount of children [#2900](https://github.com/JetBrains/compose-multiplatform-core/pull/2900)
+- Clear some scheduled tasks on scene closure [#2888](https://github.com/JetBrains/compose-multiplatform-core/pull/2888)
+- [`ComposePanel` in `compose.swing.render.on.graphics` mode] Fix Metal offscreen rendering crash when drawing to a Software renderer [#3009](https://github.com/JetBrains/compose-multiplatform-core/pull/3009)
+- Update bundled Compose Hot Reload version to 1.1.1 [#5596](https://github.com/JetBrains/compose-multiplatform/pull/5596)
+
+### Web
+
+- `HtmlElementView` is now available in `webMain` source set [#2614](https://github.com/JetBrains/compose-multiplatform-core/pull/2614)
+- Deprecated `CanvasBasedWindow` has been deleted [#2614](https://github.com/JetBrains/compose-multiplatform-core/pull/2614)
+- Adjust HTML hierarchy for proper interop container location outside the shadow DOM [#2710](https://github.com/JetBrains/compose-multiplatform-core/pull/2710)
+- Ignore duplicate mouse events following touch events on web to avoid unintended clicks [#2741](https://github.com/JetBrains/compose-multiplatform-core/pull/2741)
+- Fix Apple Magic mouse behavior [#2748](https://github.com/JetBrains/compose-multiplatform-core/pull/2748)
+- Fix too early tap detection on web during scrolling [#2753](https://github.com/JetBrains/compose-multiplatform-core/pull/2753)
+- Fix sudden scroll stops during fast gestures [#2759](https://github.com/JetBrains/compose-multiplatform-core/pull/2759)
+- Support cursor control using space bar sliding gesture on Android Web [#2762](https://github.com/JetBrains/compose-multiplatform-core/pull/2762)
+- Fix scrolling sudden stops or speed-ups in web apps [#2764](https://github.com/JetBrains/compose-multiplatform-core/pull/2764)
+- Improvements of the Web scroll behavior [#2766](https://github.com/JetBrains/compose-multiplatform-core/pull/2766)
+- Unified touch and pointer event handling for better consistency and performance on Web [#2799](https://github.com/JetBrains/compose-multiplatform-core/pull/2799)
+- Fix Magic mouse behaviour in Safari and Firefox [#2811](https://github.com/JetBrains/compose-multiplatform-core/pull/2811)
+- Fix incorrect mouse click detection [#2844](https://github.com/JetBrains/compose-multiplatform-core/pull/2844)
+- Fix an issue where wheel events reported incorrect mouse button state in Safari and Firefox [#2844](https://github.com/JetBrains/compose-multiplatform-core/pull/2844)
+- The browser now handles additional cut, copy, and paste keyboard shortcuts, such as `Shift+Insert` [#2871](https://github.com/JetBrains/compose-multiplatform-core/pull/2871)
+- Fix an issue where "fast delete" action removed characters one by one instead of deleting whole words in text fields on iOS [#2875](https://github.com/JetBrains/compose-multiplatform-core/pull/2875)
+- Fix identity hash code not being correctly cached [#2913](https://github.com/JetBrains/compose-multiplatform-core/pull/2913)
+- [iOS] Fix 'Fast delete' not working correctly for text containing emojis [#2927](https://github.com/JetBrains/compose-multiplatform-core/pull/2927)
+- [iOS] Fix virtual keyboard jumps after each tap. iOS 26.4 only [#3013](https://github.com/JetBrains/compose-multiplatform-core/pull/3013)
+- [Safari] Fix an issue where buttons required a second click to respond after performing drag-and-drop operations [#3014](https://github.com/JetBrains/compose-multiplatform-core/pull/3014)
+
+### Resources
+
+- Fix crash in `getSystemEnvironment` on headless desktop [#5471](https://github.com/JetBrains/compose-multiplatform/pull/5471)
+
+### Gradle Plugin
+
+- Corrected version validation for MacOS `CFBundleVersion`. The major version may now be 0 [#5504](https://github.com/JetBrains/compose-multiplatform/pull/5504)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.11.0`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.11.0` | [Runtime 1.11.1](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.11.1) |
+| UI | `org.jetbrains.compose.ui:ui*:1.11.0` | [UI 1.11.1](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.11.1) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.11.0` | [Foundation 1.11.1](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.11.1) |
+| Material | `org.jetbrains.compose.material:material*:1.11.0` | [Material 1.11.1](https://developer.android.com/jetpack/androidx/releases/compose-material#1.11.1) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.11.0-alpha07` | [Material3 1.5.0-alpha17](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha17) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha07` | [Material3 Adaptive 1.3.0-alpha10](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha10) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0-beta01` | [Lifecycle 2.11.0-beta01](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0-beta01) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.2` | [Navigation 2.9.7](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.7) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.1.1` | [Navigation3 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigation3#1.1.1) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0` | [Navigation Event 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.11.0-rc01 (May 2026)
+
+_Changes since 1.11.0-beta03_
+
+## Features
+
+### Multiple Platforms
+
+- _(prerelease fix)_ The `isClearFocusOnMouseDownEnabled` flag is now `false` by default [#3020](https://github.com/JetBrains/compose-multiplatform-core/pull/3020)
+
+## Fixes
+
+### Multiple Platforms
+
+- Fix crash when selecting text right-to-left and then typing a character via IME [#2983](https://github.com/JetBrains/compose-multiplatform-core/pull/2983)
+- _(prerelease fix)_ Fix memory leak during mutating `Path` after migrating to skia m144 [#2997](https://github.com/JetBrains/compose-multiplatform-core/pull/2997)
+
+### iOS
+
+- _(prerelease fix)_ Fix `WindowInsets.systemBars` add extra horizontal insets on iOS 26.0 [#3019](https://github.com/JetBrains/compose-multiplatform-core/pull/3019)
+
+### Desktop
+
+- [`ComposePanel` in `compose.swing.render.on.graphics` mode] Fix Metal offscreen rendering crash when drawing to a Software renderer [#3009](https://github.com/JetBrains/compose-multiplatform-core/pull/3009)
+
+### Web
+
+- _(prerelease fix)_ Fix handling Fast Delete in mobile browsers [#2987](https://github.com/JetBrains/compose-multiplatform-core/pull/2987)
+- [iOS] Fix virtual keyboard jumps after each tap. iOS 26.4 only [#3013](https://github.com/JetBrains/compose-multiplatform-core/pull/3013)
+- [Safari] Fix an issue where buttons required a second click to respond after performing drag-and-drop operations [#3014](https://github.com/JetBrains/compose-multiplatform-core/pull/3014)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.11.0-rc01`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.11.0-rc01` | [Runtime 1.11.0](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.11.0) |
+| UI | `org.jetbrains.compose.ui:ui*:1.11.0-rc01` | [UI 1.11.0](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.11.0) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.11.0-rc01` | [Foundation 1.11.0](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.11.0) |
+| Material | `org.jetbrains.compose.material:material*:1.11.0-rc01` | [Material 1.11.0](https://developer.android.com/jetpack/androidx/releases/compose-material#1.11.0) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.11.0-alpha07` | [Material3 1.5.0-alpha17](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha17) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha07` | [Material3 Adaptive 1.3.0-alpha10](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha10) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0-beta01` | [Lifecycle 2.11.0-beta01](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0-beta01) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.2` | [Navigation 2.9.7](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.7) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.1.1` | [Navigation3 1.1.1](https://developer.android.com/jetpack/androidx/releases/navigation3#1.1.1) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0-rc01` | [Navigation Event 1.1.0](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.0) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.11.0-beta03 (April 2026)
+
+_Changes since 1.11.0-beta02_
+
+## Features
+
+### Multiple Platforms
+
+- Implement drag-to-scroll in `SelectionContainer`. When the mouse pointer is dragged outside the element while selecting text, the text element will be scrolled accordingly. Note that this requires wrapping the content in a scrolling container/modifier, e.g. `Modifier.verticalScroll` [#2979](https://github.com/JetBrains/compose-multiplatform-core/pull/2979)
+
+## Fixes
+
+### Multiple Platforms
+
+- Fix mouse-clicks being missed occasionally (typically when using Apple's Magic Mouse) [#2975](https://github.com/JetBrains/compose-multiplatform-core/pull/2975)
+- Fix crash when pressing up/down keys in an open context menu [#2976](https://github.com/JetBrains/compose-multiplatform-core/pull/2976)
+
+### iOS
+
+- _(prerelease fix)_ Fix `UINavigationBar` safe area insets not included in `WindowInsets.safeDrawing` [#2965](https://github.com/JetBrains/compose-multiplatform-core/pull/2965)
+- _(prerelease fix)_ Fix an issue where Compose content may become stretched after screen rotation [#2968](https://github.com/JetBrains/compose-multiplatform-core/pull/2968)
+- _(prerelease fix)_ Fix `SegmentFrequentTick` and `SegmentTick` haptic feedbacks [#2969](https://github.com/JetBrains/compose-multiplatform-core/pull/2969)
+
+### Desktop
+
+- _(prerelease fix)_ Bump Compose Hot Reload to [1.1.0-rc01](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.1.0-rc01) [#5577](https://github.com/JetBrains/compose-multiplatform/pull/5577)
+
+### Web
+
+- _(prerelease fix)_ [iOS] Fix crash when using 'Fast delete': _Cannot coerce value to an empty range: maximum -1 is less than minimum 0_ [#2964](https://github.com/JetBrains/compose-multiplatform-core/pull/2964)
+- _(prerelease fix)_ Fix `dragAndDropSource` combined with `clickable` doesn't allow to start drag [#2974](https://github.com/JetBrains/compose-multiplatform-core/pull/2974)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.11.0-beta03`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.11.0-beta03` | [Runtime 1.11.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.11.0-rc01) |
+| UI | `org.jetbrains.compose.ui:ui*:1.11.0-beta03` | [UI 1.11.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.11.0-rc01) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.11.0-beta03` | [Foundation 1.11.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.11.0-rc01) |
+| Material | `org.jetbrains.compose.material:material*:1.11.0-beta03` | [Material 1.11.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-material#1.11.0-rc01) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.11.0-alpha07` | [Material3 1.5.0-alpha17](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha17) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha07` | [Material3 Adaptive 1.3.0-alpha10](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha10) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0-alpha03` | [Lifecycle 2.11.0-alpha03](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0-alpha03) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.2` | [Navigation 2.9.7](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.7) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.1.0` | [Navigation3 1.1.0](https://developer.android.com/jetpack/androidx/releases/navigation3#1.1.0) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0-beta01` | [Navigation Event 1.1.0-rc01](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.0-rc01) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.11.0-beta02 (April 2026)
+
+_Changes since 1.11.0-beta01_
+
+## Migration Notes
+
+### Multiple Platforms
+
+- `runComposeUiTest`, `runSkikoComposeUiTest`, `runDesktopComposeUiTest` are deprecated in favor v2 versions [#2919](https://github.com/JetBrains/compose-multiplatform-core/pull/2919)
+
+### Web
+
+- Kotlin 2.3.20 is required when using Compose Multiplatform with Kotlin/JS or Kotlin/Wasm [#2918](https://github.com/JetBrains/compose-multiplatform-core/pull/2918)
+
+## Features
+
+### Multiple Platforms
+
+- Support v2 Compose UI Tests APIs on non-android targets which uses `StandardTestDispatcher` by default instead of `UnconfinedTestDispatcher` [#2919](https://github.com/JetBrains/compose-multiplatform-core/pull/2919)
+- Support a customization of `effectContext` in Compose UI tests [#2919](https://github.com/JetBrains/compose-multiplatform-core/pull/2919)
+
+## Fixes
+
+### Multiple Platforms
+
+- _(prerelease fix)_ Fixed a path regression where `PathMeasure.getSegment(..., startWithMoveTo = true)` could produce incorrect results when reusing destination paths [#2902](https://github.com/JetBrains/compose-multiplatform-core/pull/2902)
+- `Ctrl+Home`/`Ctrl+End` or `Cmd+Home`/`Cmd+End` shortcuts should now work correctly in text fields [#2931](https://github.com/JetBrains/compose-multiplatform-core/pull/2931)
+
+### iOS
+
+- Fix an issue with scrolling when scrollable content is displayed in modal view controller [#2883](https://github.com/JetBrains/compose-multiplatform-core/pull/2883)
+- _(prerelease fix)_ Fix crash during triple tap on empty textfield with `usingNativeTextInput` flag enabled [#2910](https://github.com/JetBrains/compose-multiplatform-core/pull/2910)
+- _(prerelease fix)_ Fix crash after applying autocorrection change or keyboard suggestion in `TextField` when `usingNativeTextInput` flag is enabled [#2921](https://github.com/JetBrains/compose-multiplatform-core/pull/2921)
+- Fix crash caused by the missing symbol `UIWindowSceneGeometry` on iOS 15 [#2924](https://github.com/JetBrains/compose-multiplatform-core/pull/2924)
+- _(prerelease fix)_ Fix regression with the outdated and wrongly inserted keyboard suggestions in `BasicTextField(TextFieldValue)` and `BasicTextField(TextFieldState)` [#2925](https://github.com/JetBrains/compose-multiplatform-core/pull/2925)
+- _(prerelease fix)_ Fix missing handles and caret in `TextField` on new line at the end of the text when `usingNativeTextInput` flag is enabled [#2908](https://github.com/JetBrains/compose-multiplatform-core/pull/2908)
+- The structure of accessibility elements is now better aligned with Android semantic nodes [#2916](https://github.com/JetBrains/compose-multiplatform-core/pull/2916)
+- Fix issues with accessibility elements not focusing at runtime [#2916](https://github.com/JetBrains/compose-multiplatform-core/pull/2916)
+- _(prerelease fix)_ Fix incorrect appearance of `Autofill` context menu item in the `BasicTextField(TextFieldValue)` and `BasicTextField(TextFieldState)` [#2937](https://github.com/JetBrains/compose-multiplatform-core/pull/2937)
+- Fix `ModalBottomSheetDialog` content inset calculation [#2849](https://github.com/JetBrains/compose-multiplatform-core/pull/2849)
+
+### Desktop
+
+- Fix memory leak in dialogs with non-default `compose.layers.type` setting [#2864](https://github.com/JetBrains/compose-multiplatform-core/pull/2864)
+- [Accessibility] Improve performance of traversal groups with a large amount of children [#2900](https://github.com/JetBrains/compose-multiplatform-core/pull/2900)
+- Clear some scheduled tasks on scene closure [#2888](https://github.com/JetBrains/compose-multiplatform-core/pull/2888)
+- _(prerelease fix)_ Bump Compose Hot Reload to [1.1.0-beta02](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.1.0-beta02) [#5569](https://github.com/JetBrains/compose-multiplatform/pull/5569)
+
+### Web
+
+- Fix identity hash code not being correctly cached [#2913](https://github.com/JetBrains/compose-multiplatform-core/pull/2913)
+- [iOS] Fix 'Fast delete' not working correctly for text containing emojis [#2927](https://github.com/JetBrains/compose-multiplatform-core/pull/2927)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.11.0-beta02`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.11.0-beta02` | [Runtime 1.11.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.11.0-beta02) |
+| UI | `org.jetbrains.compose.ui:ui*:1.11.0-beta02` | [UI 1.11.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.11.0-beta02) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.11.0-beta02` | [Foundation 1.11.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.11.0-beta02) |
+| Material | `org.jetbrains.compose.material:material*:1.11.0-beta02` | [Material 1.11.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material#1.11.0-beta02) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.11.0-alpha06` | [Material3 1.5.0-alpha16](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha16) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha06` | [Material3 Adaptive 1.3.0-alpha09](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha09) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0-alpha03` | [Lifecycle 2.11.0-alpha03](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0-alpha03) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.2` | [Navigation 2.9.7](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.7) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.1.0-rc01` | [Navigation3 1.1.0-rc01](https://developer.android.com/jetpack/androidx/releases/navigation3#1.1.0-rc01) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0-alpha01` | [Navigation Event 1.1.0-alpha01](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.0-alpha01) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.11.0-beta01 (March 2026)
+
+_Changes since 1.11.0-alpha04_
+
+## Breaking Changes
+
+### iOS
+
+- `Dialog` and `Popup` container views are now located on a system transition view above the root view controller, but below modally presented view controllers. This may affect presentation of interop view controllers [#2833](https://github.com/JetBrains/compose-multiplatform-core/pull/2833)
+
+## Fixes
+
+### Multiple Platforms
+
+- Remove check for arbitrary transforms in `Matrix` conversions due to incorrect detection of regular rotation. Now the behaviour is aligned with Android [#2850](https://github.com/JetBrains/compose-multiplatform-core/pull/2850)
+
+### iOS
+
+- Fix an issue where `Popup` and `Dialog` may not close when clicked outside of their bounds [#2815](https://github.com/JetBrains/compose-multiplatform-core/pull/2815)
+- Fix crash caused by mouse hover [#2834](https://github.com/JetBrains/compose-multiplatform-core/pull/2834)
+- Fix an issue where the text cursor appeared in the wrong position when dragging it after selecting text [#2833](https://github.com/JetBrains/compose-multiplatform-core/pull/2833)
+- Fix an issue where selection handles were not rendered inside the magnifier [#2833](https://github.com/JetBrains/compose-multiplatform-core/pull/2833)
+- Fix an issue where popups and dialogs were displayed above a modally presented view controller [#2833](https://github.com/JetBrains/compose-multiplatform-core/pull/2833)
+- Traversal groups now convert into an additional node in the accessibility hierarchy [#2848](https://github.com/JetBrains/compose-multiplatform-core/pull/2848)
+- _(prerelease fix)_ Fix issues with interop views addition and removal [#2842](https://github.com/JetBrains/compose-multiplatform-core/pull/2842)
+- _(prerelease fix)_ Fix an issue where system context menu items (Look Up, Translate, Search, etc.) are not presented [#2837](https://github.com/JetBrains/compose-multiplatform-core/pull/2837)
+- Fix `Cmd + C` (copy) event handling for the selected text wrapped in `SelectionContainer` when using a hardware keyboard [#2872](https://github.com/JetBrains/compose-multiplatform-core/pull/2872)
+- Fix the scrolling inertia issue when performing short scroll gestures [#2851](https://github.com/JetBrains/compose-multiplatform-core/pull/2851)
+- Fix an issue where a fling may occur unexpectedly when lifting a finger [#2851](https://github.com/JetBrains/compose-multiplatform-core/pull/2851)
+- _(prerelease fix)_ Fix high memory consumption caused by the Compose container resizing when `parallelRendering` is enabled [#2882](https://github.com/JetBrains/compose-multiplatform-core/pull/2882)
+
+### Desktop
+
+- [Windows] `Alt-backspace` now correctly performs undo action [#2870](https://github.com/JetBrains/compose-multiplatform-core/pull/2870)
+- _(prerelease fix)_ Bump Compose Hot Reload to [1.1.0-beta01](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.1.0-beta01) [#5559](https://github.com/JetBrains/compose-multiplatform/pull/5559)
+
+### Web
+
+- Fix incorrect mouse click detection [#2844](https://github.com/JetBrains/compose-multiplatform-core/pull/2844)
+- Fix an issue where wheel events reported incorrect mouse button state in Safari and Firefox [#2844](https://github.com/JetBrains/compose-multiplatform-core/pull/2844)
+- The browser now handles additional cut, copy, and paste keyboard shortcuts, such as `Shift+Insert` [#2871](https://github.com/JetBrains/compose-multiplatform-core/pull/2871)
+- Fix an issue where "fast delete" action removed characters one by one instead of deleting whole words in text fields on iOS [#2875](https://github.com/JetBrains/compose-multiplatform-core/pull/2875)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.11.0-beta01`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.11.0-beta01` | [Runtime 1.11.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.11.0-beta01) |
+| UI | `org.jetbrains.compose.ui:ui*:1.11.0-beta01` | [UI 1.11.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.11.0-beta01) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.11.0-beta01` | [Foundation 1.11.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.11.0-beta01) |
+| Material | `org.jetbrains.compose.material:material*:1.11.0-beta01` | [Material 1.11.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-material#1.11.0-beta01) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.11.0-alpha05` | [Material3 1.5.0-alpha15](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha15) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha06` | [Material3 Adaptive 1.3.0-alpha09](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha09) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0-alpha02` | [Lifecycle 2.11.0-alpha02](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0-alpha02) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.2` | [Navigation 2.9.7](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.7) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.1.0-beta01` | [Navigation3 1.1.0-beta01](https://developer.android.com/jetpack/androidx/releases/navigation3#1.1.0-beta01) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0-alpha01` | [Navigation Event 1.1.0-alpha01](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.0-alpha01) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.10.3 (March 2026)
+
+_Changes since 1.10.2_
+
+## Fixes
+
+### Multiple Platforms
+
+- Remove check for arbitrary transforms in `Matrix` conversions due to incorrect detection of regular rotation. Now the behaviour is aligned with Android [#2860](https://github.com/JetBrains/compose-multiplatform-core/pull/2860)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.10.3`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.10.3` | [Runtime 1.10.5](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.10.5) |
+| UI | `org.jetbrains.compose.ui:ui*:1.10.3` | [UI 1.10.5](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.10.5) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.10.3` | [Foundation 1.10.5](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.10.5) |
+| Material | `org.jetbrains.compose.material:material*:1.10.3` | [Material 1.10.5](https://developer.android.com/jetpack/androidx/releases/compose-material#1.10.5) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.10.0-alpha05` | [Material3 1.5.0-alpha08](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha08) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha02` | [Material3 Adaptive 1.3.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha03) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.10.0` | [Lifecycle 2.10.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.10.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.2` | [Navigation 2.9.7](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.7) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.0.0-alpha06` | [Navigation3 1.0.0](https://developer.android.com/jetpack/androidx/releases/navigation3#1.0.0) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.0.1` | [Navigation Event 1.0.2](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.2) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.11.0-alpha04 (March 2026)
+
+_Changes since 1.11.0-alpha03_
+
+## Breaking Changes
+
+### Multiple Platforms
+
+- To decouple common Compose graphics APIs from direct Skia/Skiko types, non-Android `Shader` is now a dedicated Compose wrapper type. Since it's not an ABI-compatible change, you might need to update some libraries that use this API to newer, compatible versions. Migration: [#2810](https://github.com/JetBrains/compose-multiplatform-core/pull/2810)
+  - If you pass raw Skia/Skiko shaders into Compose APIs, wrap with `SkShader.asComposeShader()`.
+  - If you need low-level Skia/Skiko access from Compose Shader, use `Shader.skiaShader` extension.
+
+## Migration Notes
+
+### Multiple Platforms
+
+- `Key.Home` has been deprecated, as it has been incorrectly mapped to the keyboard "Home" key. Use `Key.MoveHome` instead [#2801](https://github.com/JetBrains/compose-multiplatform-core/pull/2801)
+- `androidx.compose.ui.graphics.NativePaint` and `androidx.compose.ui.graphics.NativeCanvas` typealiases are deprecated, use direct references to native types instead [#2802](https://github.com/JetBrains/compose-multiplatform-core/pull/2802)
+- `Paint.asFrameworkPaint()` was replaced with `Paint.skiaPaint` extension to avoid exposing a platform type into `commonMain` sourceset via `typealias` [#2802](https://github.com/JetBrains/compose-multiplatform-core/pull/2802)
+- `RenderEffect.asSkiaImageFilter()` was replaced with `RenderEffect.skiaImageFilter` extension to avoid exposing a platform type into `commonMain` types [#2809](https://github.com/JetBrains/compose-multiplatform-core/pull/2809)
+- Deprecate `Canvas.nativeCanvas` extension in favor of `Canvas.skiaCanvas` to avoid ambiguity [#2809](https://github.com/JetBrains/compose-multiplatform-core/pull/2809)
+
+### Web
+
+- Kotlin 2.3.10 or newer is required to use Compose Multiplatform with Kotlin/Wasm target [#2790](https://github.com/JetBrains/compose-multiplatform-core/pull/2790)
+
+## Features
+
+### Multiple Platforms
+
+- Update skia to m144 [#2779](https://github.com/JetBrains/compose-multiplatform-core/pull/2779)
+
+### iOS
+
+- Adds an opt-in **Native iOS Text Input** mode for Compose `BasicTextField` (both `TextFieldValue` and `TextFieldState`) enabled via `PlatformImeOptions.usingNativeTextInput(enabled)` in iOS source set [#2602](https://github.com/JetBrains/compose-multiplatform-core/pull/2602)
+- With the native iOS text input flag set to `true`, `BasicTextField` uses native UIKit editing and interaction, including: [#2602](https://github.com/JetBrains/compose-multiplatform-core/pull/2602)
+  - Native caret placement and movement (tap-to-place caret, spacebar caret movement, “ghost caret”)
+  - Native magnifier
+  - Native selection gestures (double-tap word selection, triple-tap paragraph selection) and iOS-like selection UI (region + handles)
+  - Native context menu behavior is supported for both the legacy and the new context menu (`isNewContextMenu = true`) configurations.
+  - Native context menu behavior when interacting with the caret, selection region, or selection handles
+  - Native text field context menu actions (e.g. Translate, Look Up, Share) (not available without this mode)
+  - Autocorrect / typo replacement support
+  - Autofill support for text fields, including filling from saved passwords one field at a time
+- Support automatic sizing for Auto Layout–based views together with supporting explicit remeasurement via `rememberUIKitInteropRemeasureRequester()` + `Modifier.remeasureRequester(...)` with `UIKitInteropRemeasureRequester.requestRemeasure()` for propagating UIKit-side size changes to Compose [#2797](https://github.com/JetBrains/compose-multiplatform-core/pull/2797)
+
+### Desktop
+
+- New compile-time warnings for invalid ui/menu composable mixing that previously failed only at runtime [#2777](https://github.com/JetBrains/compose-multiplatform-core/pull/2777)
+
+### Web
+
+- Add `isClearFocusOnMouseDownEnabled` in `ComposeViewportConfiguration` to configure the focus behaviour on mouse press [#2781](https://github.com/JetBrains/compose-multiplatform-core/pull/2781)
+
+### Gradle Plugin
+
+- Add a compatibility check for skiko libraries to ensure consistency [#5541](https://github.com/JetBrains/compose-multiplatform/pull/5541)
+
+## Fixes
+
+### iOS
+
+- Fix traffic lights overlapping content on iPad by adopting the new iOS 26 `LayoutRegion` API [#2555](https://github.com/JetBrains/compose-multiplatform-core/pull/2555)
+- The haptic feedback when selecting text now works closer to the way it does with iOS text fields [#2786](https://github.com/JetBrains/compose-multiplatform-core/pull/2786)
+
+### Desktop
+
+- Correctly react to numpad arrows, `NumPadPageUp`, `NumPadPageDown`, `NumPadHome` and `NumPadEnd` keys in text fields [#2800](https://github.com/JetBrains/compose-multiplatform-core/pull/2800)
+- _(prerelease fix)_ Fixed a11y crash when focused element is removed [#2803](https://github.com/JetBrains/compose-multiplatform-core/pull/2803)
+- Match key modifiers exactly (without ignoring the state of other modifiers) when determining the corresponding text field action/command. This also fixes inputting 'a' and 'z' diacritics (e.g. 'ą' and 'ż') in text fields on Windows [#2804](https://github.com/JetBrains/compose-multiplatform-core/pull/2804)
+- Fix the condition for hiding the tooltip in a `TooltipArea` on a pointer-exit event while the pointer is still inside the area [#2798](https://github.com/JetBrains/compose-multiplatform-core/pull/2798)
+- _(prerelease fix)_ Fix black rectangle remaining after removing/hiding `SwingPanel` [#2821](https://github.com/JetBrains/compose-multiplatform-core/pull/2821)
+- Some key shortcuts (e.g. shift-backspace, shift-delete on macOS) that previously didn't work in text fields now perform the correct action [#2827](https://github.com/JetBrains/compose-multiplatform-core/pull/2827)
+
+### Web
+
+- _(pre-release)_  Make canvas focused so it receives key events (e.g. ESC) [#2796](https://github.com/JetBrains/compose-multiplatform-core/pull/2796)
+- Unified touch and pointer event handling for better consistency and performance on Web [#2799](https://github.com/JetBrains/compose-multiplatform-core/pull/2799)
+- Fix Magic mouse behaviour in Safari and Firefox [#2811](https://github.com/JetBrains/compose-multiplatform-core/pull/2811)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.11.0-alpha04`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.11.0-alpha04` | [Runtime 1.11.0-alpha06](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.11.0-alpha06) |
+| UI | `org.jetbrains.compose.ui:ui*:1.11.0-alpha04` | [UI 1.11.0-alpha06](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.11.0-alpha06) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.11.0-alpha04` | [Foundation 1.11.0-alpha06](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.11.0-alpha06) |
+| Material | `org.jetbrains.compose.material:material*:1.11.0-alpha04` | [Material 1.11.0-alpha06](https://developer.android.com/jetpack/androidx/releases/compose-material#1.11.0-alpha06) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.11.0-alpha04` | [Material3 1.5.0-alpha15](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha15) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha06` | [Material3 Adaptive 1.3.0-alpha09](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha09) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.11.0-alpha01` | [Lifecycle 2.11.0-alpha01](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0-alpha01) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.2` | [Navigation 2.9.7](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.7) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.1.0-alpha04` | [Navigation3 1.1.0-alpha05](https://developer.android.com/jetpack/androidx/releases/navigation3#1.1.0-alpha05) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0-alpha01` | [Navigation Event 1.1.0-alpha01](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.0-alpha01) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.10.2 (March 2026)
+
+_Changes since 1.10.1_
+
+No Compose Multiplatform specific changes
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.10.2`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.10.2` | [Runtime 1.10.4](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.10.4) |
+| UI | `org.jetbrains.compose.ui:ui*:1.10.2` | [UI 1.10.4](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.10.4) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.10.2` | [Foundation 1.10.4](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.10.4) |
+| Material | `org.jetbrains.compose.material:material*:1.10.2` | [Material 1.10.4](https://developer.android.com/jetpack/androidx/releases/compose-material#1.10.4) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.10.0-alpha05` | [Material3 1.5.0-alpha08](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha08) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha02` | [Material3 Adaptive 1.3.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha03) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.10.0-beta01` | [Lifecycle 2.10.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.10.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.2` | [Navigation 2.9.7](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.7) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.0.0-alpha06` | [Navigation3 1.0.0](https://developer.android.com/jetpack/androidx/releases/navigation3#1.0.0) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.0.1` | [Navigation Event 1.0.2](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.2) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.11.0-alpha03 (February 2026)
+
+_Changes since 1.11.0-alpha02_
+
+## Migration Notes
+
+### Multiple Platforms
+
+- `navigation-runtime`, `navigation-common` no longer provide `androidx.collection` as an `api` transitive dependency. If your project doesn't compile with unresolved `androidx.collection...` classes add `implementation("androidx.collection:collection:1.5.0")`. This change is required to avoid differences with the original Jetpack libraries and allow reusing the same code without additional changes needed [#2749](https://github.com/JetBrains/compose-multiplatform-core/pull/2749)
+- Kotlin 2.3 is required for native and web platforms [#2755](https://github.com/JetBrains/compose-multiplatform-core/pull/2755)
+
+### iOS
+
+- `parallelRendering` flag now enabled by default [#2732](https://github.com/JetBrains/compose-multiplatform-core/pull/2732)
+
+## Features
+
+### iOS
+
+- Add support for tvOS Siri Remote button events (Select, Menu, Play/Pause) [#2717](https://github.com/JetBrains/compose-multiplatform-core/pull/2717)
+
+### Desktop
+
+- `singleWindowApplication` content's receiver now subclasses `ApplicationScope` too, allowing to programmatically exit the app [#2703](https://github.com/JetBrains/compose-multiplatform-core/pull/2703)
+
+## Fixes
+
+### iOS
+
+- Fix crash when manually posting `UIKeyboardWillHideNotification` without `userInfo` [#2713](https://github.com/JetBrains/compose-multiplatform-core/pull/2713)
+- Fix an ability to use `scrollsToTop` for native `UIScrollView`s [#2705](https://github.com/JetBrains/compose-multiplatform-core/pull/2705)
+- _(prerelease fix)_ Fix an issue where manually overriding the user interface style does not propagate properly to the `LocalSystemTheme` [#2735](https://github.com/JetBrains/compose-multiplatform-core/pull/2735)
+- Fix crash in `MetalRedrawer` that occurs when `Popup` or `Dialog` box opens and closes quickly [#2756](https://github.com/JetBrains/compose-multiplatform-core/pull/2756)
+- Fix hit test for Accessibility Elements [#2760](https://github.com/JetBrains/compose-multiplatform-core/pull/2760)
+- Fix crashes when `parallelRendering` is enabled [#2732](https://github.com/JetBrains/compose-multiplatform-core/pull/2732)
+- Fix issues with custom context menu items on iOS 15 or earlier [#2771](https://github.com/JetBrains/compose-multiplatform-core/pull/2771)
+
+### Desktop
+
+- Fix accessibility focus continuing to highlight a removed element [#2695](https://github.com/JetBrains/compose-multiplatform-core/pull/2695)
+- [macOS] Fix Wubi input for `(Basic)TextField(TextFieldValue)` [#2722](https://github.com/JetBrains/compose-multiplatform-core/pull/2722)
+- [macOS, accessibility] Fix VoiceOver sometimes "clicking" the wrong button when a button click is triggered by the user [#2720](https://github.com/JetBrains/compose-multiplatform-core/pull/2720)
+-  [#2680](https://github.com/JetBrains/compose-multiplatform-core/pull/2680)
+- Fix `TextField` accessibility issue where `contentDescription` was ignored by screen readers (VoiceOver). `TextField` now properly uses `contentDescription` as the accessible name/label, making forms usable with assistive technologies [#2680](https://github.com/JetBrains/compose-multiplatform-core/pull/2680)
+- The coroutine context of `launchApplication` and `awaitApplication` is now correctly used in windows and dialogs of the application [#2742](https://github.com/JetBrains/compose-multiplatform-core/pull/2742)
+- _(prerelease fix)_ Fix `SwingPanel` not being visible at all [#2751](https://github.com/JetBrains/compose-multiplatform-core/pull/2751)
+- Fix an issue with "Pinyin - Simplified" input in `BasicTextField(TextFieldState)` when the temporary (composed) english text was not removed when the composition is committed [#2763](https://github.com/JetBrains/compose-multiplatform-core/pull/2763)
+- Fix incorrect pointer Enter/Move events sometimes being sent immediately following the mouse pointer exiting the compose scene [#2750](https://github.com/JetBrains/compose-multiplatform-core/pull/2750)
+- _(prerelease fix)_ Bump Compose Hot Reload to [1.1.0-alpha05](https://github.com/JetBrains/compose-hot-reload/releases/tag/v1.1.0-alpha05) [#5530](https://github.com/JetBrains/compose-multiplatform/pull/5530)
+
+### Web
+
+- Adjust HTML hierarchy for proper interop container location outside the shadow DOM [#2710](https://github.com/JetBrains/compose-multiplatform-core/pull/2710)
+- Fix mouse wheel scrolling on web by accounting for screen density [#2724](https://github.com/JetBrains/compose-multiplatform-core/pull/2724)
+- Ignore duplicate mouse events following touch events on web to avoid unintended clicks [#2741](https://github.com/JetBrains/compose-multiplatform-core/pull/2741)
+- Fix Apple Magic mouse behavior [#2748](https://github.com/JetBrains/compose-multiplatform-core/pull/2748)
+- Fix too early tap detection on web during scrolling [#2753](https://github.com/JetBrains/compose-multiplatform-core/pull/2753)
+- Fix sudden scroll stops during fast gestures [#2759](https://github.com/JetBrains/compose-multiplatform-core/pull/2759)
+- Support cursor control using space bar sliding gesture on Android Web [#2762](https://github.com/JetBrains/compose-multiplatform-core/pull/2762)
+- Fix scrolling sudden stops or speed-ups in web apps [#2764](https://github.com/JetBrains/compose-multiplatform-core/pull/2764)
+- Improvements of the Web scroll behavior [#2766](https://github.com/JetBrains/compose-multiplatform-core/pull/2766)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.11.0-alpha03`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.11.0-alpha03` | [Runtime 1.11.0-alpha05](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.11.0-alpha05) |
+| UI | `org.jetbrains.compose.ui:ui*:1.11.0-alpha03` | [UI 1.11.0-alpha05](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.11.0-alpha05) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.11.0-alpha03` | [Foundation 1.11.0-alpha05](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.11.0-alpha05) |
+| Material | `org.jetbrains.compose.material:material*:1.11.0-alpha03` | [Material 1.11.0-alpha05](https://developer.android.com/jetpack/androidx/releases/compose-material#1.11.0-alpha05) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.11.0-alpha03` | [Material3 1.5.0-alpha14](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha14) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha05` | [Material3 Adaptive 1.3.0-alpha08](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha08) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.10.0-alpha08` | [Lifecycle 2.10.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.10.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.2` | [Navigation 2.9.7](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.7) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.1.0-alpha03` | [Navigation3 1.1.0-alpha04](https://developer.android.com/jetpack/androidx/releases/navigation3#1.1.0-alpha04) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.0.1` | [Navigation Event 1.0.2](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.2) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.10.1 (February 2026)
+
+_Changes since 1.10.0_
+
+## Fixes
+
+### Multiple Platforms
+
+- Improved the deprecation message for `compose.materialIconsExtended` to explain that the artifact is pinned to version `1.7.3` and suggest migration to Material Symbols [#5521](https://github.com/JetBrains/compose-multiplatform/pull/5521)
+
+### iOS
+
+- Fix possible text styles cache corruption (text color is sometimes randomly black) [#2630](https://github.com/JetBrains/compose-multiplatform-core/pull/2630)
+- Fix an issue where fonts and icons may become corrupted [#2693](https://github.com/JetBrains/compose-multiplatform-core/pull/2693)
+- Fix an issue where the first frame may not be rendered on Compose container appearance [#2692](https://github.com/JetBrains/compose-multiplatform-core/pull/2692)
+- Fix the crash that may occur when the Compose container disposes [#2691](https://github.com/JetBrains/compose-multiplatform-core/pull/2691)
+
+### Web
+
+- Fix `Ctrl/Cmd + C` (copy) event handling for the selected text wrapped in `SelectionContainer` [#2701](https://github.com/JetBrains/compose-multiplatform-core/pull/2701)
+- Fix mouse wheel scrolling on web by accounting for screen density [#2725](https://github.com/JetBrains/compose-multiplatform-core/pull/2725)
+
+### Resources
+
+- Fixes an issue where web resources failed to load when calling the Cache Storage API with unsupported protocols (e.g., vscode-webview: in VS Code webviews) [#5518](https://github.com/JetBrains/compose-multiplatform/pull/5518)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.10.1`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.10.1` | [Runtime 1.10.2](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.10.2) |
+| UI | `org.jetbrains.compose.ui:ui*:1.10.1` | [UI 1.10.2](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.10.2) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.10.1` | [Foundation 1.10.2](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.10.2) |
+| Material | `org.jetbrains.compose.material:material*:1.10.1` | [Material 1.10.2](https://developer.android.com/jetpack/androidx/releases/compose-material#1.10.2) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.10.0-alpha05` | [Material3 1.5.0-alpha08](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha08) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha02` | [Material3 Adaptive 1.3.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha03) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.10.0-alpha06` | [Lifecycle 2.10.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.10.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.2` | [Navigation 2.9.7](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.7) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.0.0-alpha06` | [Navigation3 1.0.0](https://developer.android.com/jetpack/androidx/releases/navigation3#1.0.0) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.0.1` | [Navigation Event 1.0.2](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.2) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.11.0-alpha02 (January 2026)
+
+_Changes since 1.11.0-alpha01_
+
+## Known Issues
+
+### Desktop
+
+- [macOS] [`SwingPanel` doesn't render](https://youtrack.jetbrains.com/issue/CMP-9690) [#2669](https://github.com/JetBrains/compose-multiplatform-core/pull/2669)
+
+## Migration Notes
+
+### iOS
+
+- Compose Multiplatform doesn't support Apple x86_64 targets anymore due to [deprecation in Kotlin](https://youtrack.jetbrains.com/issue/KT-81596) [#5514](https://github.com/JetBrains/compose-multiplatform/pull/5514)
+
+### Web
+
+- Renamed `WebElementView` to `HtmlElementView` to better reflect its HTML-specific purpose [#2636](https://github.com/JetBrains/compose-multiplatform-core/pull/2636)
+- `WebElementView` has been deprecated in favor of `HtmlElementView` [#2641](https://github.com/JetBrains/compose-multiplatform-core/pull/2641)
+
+### Navigation
+
+- A deprecated `suspend fun Window.bindToNavigation` method has been removed [#2675](https://github.com/JetBrains/compose-multiplatform-core/pull/2675)
+
+## Features
+
+### iOS
+
+- Added a new `ComposeUIView` API enabling Compose embedding in view hierarchy [#2589](https://github.com/JetBrains/compose-multiplatform-core/pull/2589)
+- Add ability to adjust `isClearFocusOnMouseDownEnabled` in the `configure` lambda when creating Compose components [#2644](https://github.com/JetBrains/compose-multiplatform-core/pull/2644)
+- Support semantics for links in text [#2649](https://github.com/JetBrains/compose-multiplatform-core/pull/2649)
+- Popups and Dialogs now use the same interface orientation and status bar behaviour as the root view controller on the window [#2686](https://github.com/JetBrains/compose-multiplatform-core/pull/2686)
+
+### Desktop
+
+- Cleanup old unpacked binaries from `~/.skiko` (this folder is used if the application is launched via `./gradlew run`). Use `skiko.data.cleanup.days` to configure the retention period in days [#2645](https://github.com/JetBrains/compose-multiplatform-core/pull/2645)
+- It is now possible to configure the mouse-wheel propagation-to-parent behavior per `ComposePanel` via `ComposePanel.redispatchUnconsumedMouseWheelEvents` flag [#2659](https://github.com/JetBrains/compose-multiplatform-core/pull/2659)
+- [Linux] Improve window dragging experience when using `WindowDraggableArea` on Linux with JetBrains Runtime [#2674](https://github.com/JetBrains/compose-multiplatform-core/pull/2674)
+- _(prerelease fix)_  Compose 1.11 pre-release versions come with pre-release versions of [Compose Hot Reload ](https://github.com/JetBrains/compose-hot-reload) 1.1 now [#5502](https://github.com/JetBrains/compose-multiplatform/pull/5502)
+
+### Navigation
+
+- Add `unveilIn` and `veilOut` animations to default iOS transition specs in Navigation3 [#2655](https://github.com/JetBrains/compose-multiplatform-core/pull/2655)
+
+## Fixes
+
+### Multiple Platforms
+
+- Fixed exception thrown when using `Bullets` with `Em` units [#2667](https://github.com/JetBrains/compose-multiplatform-core/pull/2667)
+- Fix window insets consumption in system window insets padding modifiers [#2665](https://github.com/JetBrains/compose-multiplatform-core/pull/2665)
+
+### iOS
+
+- Fix ability to place Compose inside the SwiftUI `Form` view [#2589](https://github.com/JetBrains/compose-multiplatform-core/pull/2589)
+- Fix the traversal order of accessibility nodes where a parent node may follow its child node [#2643](https://github.com/JetBrains/compose-multiplatform-core/pull/2643)
+- Fix crash when closing popup simultaneously with back navigation [#2651](https://github.com/JetBrains/compose-multiplatform-core/pull/2651)
+- Fix the issue where the keyboard may focus on the wrong container and become stuck [#2652](https://github.com/JetBrains/compose-multiplatform-core/pull/2652)
+- Fix the crash that may occur when the Compose container disposes [#2672](https://github.com/JetBrains/compose-multiplatform-core/pull/2672)
+- Fix issue where the first frame may not be rendered on Compose container appearance [#2683](https://github.com/JetBrains/compose-multiplatform-core/pull/2683)
+- Fix an issue where fonts and icons may become corrupted [#2684](https://github.com/JetBrains/compose-multiplatform-core/pull/2684)
+
+### Desktop
+
+- [A11y, Windows] Fixed the accessibility hierarchy, allowing NVDA traversal commands to work correctly [#2637](https://github.com/JetBrains/compose-multiplatform-core/pull/2637)
+- [A11y] Correctly report focused status of a newly created, but already focused, node [#2637](https://github.com/JetBrains/compose-multiplatform-core/pull/2637)
+- [A11y] Correctly re-report focused state of focused node when the Compose container becomes focused, such as when the window is brought to the foreground [#2637](https://github.com/JetBrains/compose-multiplatform-core/pull/2637)
+- _(prerelease fix)_ [Windows] Don't fallback to Software rendering on some non-DX12 compatible GPUs (for example, Parallels Virtual GPU) [#2645](https://github.com/JetBrains/compose-multiplatform-core/pull/2645)
+- `org.jetbrains.compose.ui:ui-test` no longer depends on `com.google.truth:truth` [#2648](https://github.com/JetBrains/compose-multiplatform-core/pull/2648)
+- [macOS] Fixed [Crash: Failed assertion when MTLTextureDescriptor is greater than the maximum allowed size](https://youtrack.jetbrains.com/issue/SKIKO-950) [#2669](https://github.com/JetBrains/compose-multiplatform-core/pull/2669)
+- Fixed `ComposePanel` drawing the background that was set on it [#2670](https://github.com/JetBrains/compose-multiplatform-core/pull/2670)
+- _(prerelease fix)_ Fixed VoiceOver highlighting the entire Compose content and calling it "JavaAxIgnore" when using a composable `Window` [#2678](https://github.com/JetBrains/compose-multiplatform-core/pull/2678)
+- Fixed `JPopupContextMenuRepresentation` to correctly recreate the menu when the `createMenu` argument changes [#2702](https://github.com/JetBrains/compose-multiplatform-core/pull/2702)
+
+### Web
+
+- Fix `Ctrl/Cmd + C` (copy) event handling for the selected text wrapped in `SelectionContainer` [#2700](https://github.com/JetBrains/compose-multiplatform-core/pull/2700)
+
+### Resources
+
+- Fixes an issue where web resources failed to load when calling the Cache Storage API with unsupported protocols (e.g., vscode-webview: in VS Code webviews) [#5516](https://github.com/JetBrains/compose-multiplatform/pull/5516)
+
+### Gradle Plugin
+
+- Corrected version validation for MacOS `CFBundleVersion`. The major version may now be 0 [#5504](https://github.com/JetBrains/compose-multiplatform/pull/5504)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.11.0-alpha02`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.11.0-alpha02` | [Runtime 1.11.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.11.0-alpha03) |
+| UI | `org.jetbrains.compose.ui:ui*:1.11.0-alpha02` | [UI 1.11.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.11.0-alpha03) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.11.0-alpha02` | [Foundation 1.11.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.11.0-alpha03) |
+| Material | `org.jetbrains.compose.material:material*:1.11.0-alpha02` | [Material 1.11.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material#1.11.0-alpha03) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.11.0-alpha02` | [Material3 1.5.0-alpha12](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha12) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha04` | [Material3 Adaptive 1.3.0-alpha06](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha06) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.10.0-alpha08` | [Lifecycle 2.10.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.10.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.1` | [Navigation 2.9.4](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.4) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.1.0-alpha02` | [Navigation3 1.1.0-alpha02](https://developer.android.com/jetpack/androidx/releases/navigation3#1.1.0-alpha02) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.0.0` | [Navigation Event 1.0.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.10.0 (January 2026)
+
+_Changes since 1.9.3_
+
+See also [What's new](https://kotlinlang.org/docs/multiplatform/whats-new-compose-110.html).
+
+## Highlights
+
+### Multiple Platforms
+
+- `androidx.compose.ui.tooling.preview.Preview` annotation is now available from `commonMain` source set [#2424](https://github.com/JetBrains/compose-multiplatform-core/pull/2424)
+
+### Desktop
+
+- Compose Hot Reload Gradle plugin is bundled with the Compose Gradle plugin and is enabled for Kotlin version 2.1.20 or higher (no need to configure it separately) [#5444](https://github.com/JetBrains/compose-multiplatform/pull/5444)
+
+### Navigation
+
+- Provide required `NavigationEventDispatcherOwner` for a correct Navigation3 support [#2382](https://github.com/JetBrains/compose-multiplatform-core/pull/2382)
+
+## Breaking Changes
+
+### iOS
+
+- Align `@Composable` attribute in `WindowInsets.Companion.captionBar` to other platforms [#2258](https://github.com/JetBrains/compose-multiplatform-core/pull/2258)
+
+## Migration Notes
+
+### Multiple Platforms
+
+- The pre‑1.7 workaround in the common `PopupProperties`/`DialogProperties` constructors (annotated `Deprecated(HIDDEN)` since 1.7) has been removed. This change may formally affect binary compatibility. Although we are not aware of concrete cases, if your project depends on third‑party libraries that reference this constructor, please update those dependencies to versions compatible with this release [#2303](https://github.com/JetBrains/compose-multiplatform-core/pull/2303)
+- Kotlin 2.2 is required for native and web platforms [#2357](https://github.com/JetBrains/compose-multiplatform-core/pull/2357)
+- Remove experimental annotation from `usePlatformInsets`, `useSoftwareKeyboardInset` and `scrimColor` in `DialogProperties` [#2495](https://github.com/JetBrains/compose-multiplatform-core/pull/2495)
+- Remove experimental annotation from `usePlatformDefaultWidth`, `usePlatformInsets` in `PopupProperties` [#2495](https://github.com/JetBrains/compose-multiplatform-core/pull/2495)
+- Deprecation level of `Popup` overloads without `PopupProperties` parameter changed from `WARNING` to `ERROR` [#2495](https://github.com/JetBrains/compose-multiplatform-core/pull/2495)
+- `widgets-gallery` sample has been removed in favor of the [interactive API reference](https://kotlinlang.org/api/compose-multiplatform/stories/material3/) [#5365](https://github.com/JetBrains/compose-multiplatform/pull/5365)
+- Deprecate `org.jetbrains.compose.ui.tooling.preview.Preview` annotation in favor of `androidx.compose.ui.tooling.preview.Preview` to reduce variety of Preview annotations [#5453](https://github.com/JetBrains/compose-multiplatform/pull/5453)
+- Dependency aliases in Gradle plugin (e.g. `compose.ui`) are now deprecated. Use provided direct artifact coordinates and add them to the version catalog [#5462](https://github.com/JetBrains/compose-multiplatform/pull/5462)
+
+### iOS
+
+- Remove experimental annotation from `LocalUIView` [#2478](https://github.com/JetBrains/compose-multiplatform-core/pull/2478)
+- Removed deprecated since 1.8.0 `defaultUIKitMain()`. Please follow [up-to-date guidelines to create an iOS application](https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-multiplatform-create-first-app.html) [#2578](https://github.com/JetBrains/compose-multiplatform-core/pull/2578)
+
+### Desktop
+
+- Deprecate `androidx.compose.desktop.ui.tooling.preview.Preview` annotation in favor of `androidx.compose.ui.tooling.preview.Preview` to reduce variety of Preview annotations [#2474](https://github.com/JetBrains/compose-multiplatform-core/pull/2474)
+- Removed IntelliJ plugin sample, please refer to [Jewel](https://github.com/JetBrains/intellij-community/tree/master/platform/jewel) documentation instead [#5368](https://github.com/JetBrains/compose-multiplatform/pull/5368)
+
+## Features
+
+### Multiple Platforms
+
+- Update skia to m138 (see [release notes](https://skia.googlesource.com/skia/+/refs/heads/chrome/m138/RELEASE_NOTES.md)) [#2304](https://github.com/JetBrains/compose-multiplatform-core/pull/2304)
+- Provide `LocalLifecycleOwner` inside `runComposeUiTest` by default [#2400](https://github.com/JetBrains/compose-multiplatform-core/pull/2400)
+
+### iOS
+
+- Add support for `WindowInsetsRulers` [#2258](https://github.com/JetBrains/compose-multiplatform-core/pull/2258)
+- Support automatic scrolling for Full Keyboard Access [#2222](https://github.com/JetBrains/compose-multiplatform-core/pull/2222)
+- Support custom menu items for text context menu [#2324](https://github.com/JetBrains/compose-multiplatform-core/pull/2324)
+- Add API to configure `UIResponder.inputView` with `PlatformImeOptions` [#2350](https://github.com/JetBrains/compose-multiplatform-core/pull/2350)
+- Add API to configure `UIResponder.inputAccessoryView` with `PlatformImeOptions` [#2350](https://github.com/JetBrains/compose-multiplatform-core/pull/2350)
+- Add API to configure `UITextInputTraits.writingToolsBehavior` with `PlatformImeOptions` [#2435](https://github.com/JetBrains/compose-multiplatform-core/pull/2435)
+- Add support for self-sizing of UIKit interop views in Compose [#2485](https://github.com/JetBrains/compose-multiplatform-core/pull/2485)
+- Add experimental `UIKitInteropProperties.placedAsOverlay` flag, which allows to place interop views above the Compose canvas. This allows interop views with a transparent background or shader effect to be used [#2501](https://github.com/JetBrains/compose-multiplatform-core/pull/2501)
+
+### Desktop
+
+- Added `modalityType` parameter to `DialogWindow()` [#2300](https://github.com/JetBrains/compose-multiplatform-core/pull/2300)
+- The Compose entry points on the desktop (`ComposeWindow`, `ComposePanel` and `ImageComposeScene`) now expose `val semanticsOwners: Collection<SemanticsOwner>` [#2358](https://github.com/JetBrains/compose-multiplatform-core/pull/2358)
+- Experimental `-Dskiko.gpu.resourceCacheLimit` VM property is introduced to limit GPU resource cache used for one window (default is 256M) [#2422](https://github.com/JetBrains/compose-multiplatform-core/pull/2422)
+
+### Web
+
+- Esc button calls back navigation event on the web now [#2499](https://github.com/JetBrains/compose-multiplatform-core/pull/2499)
+
+### Resources
+
+- Add `setResourceReaderAndroidContext` to configure Android context in cases when a provider initialization is not available [#5434](https://github.com/JetBrains/compose-multiplatform/pull/5434)
+
+### Lifecycle
+
+- Publish multiplatform `lifecycle-viewmodel-navigation3` library [#2476](https://github.com/JetBrains/compose-multiplatform-core/pull/2476)
+
+### Navigation
+
+- Basic support of the navigation3 library [#2436](https://github.com/JetBrains/compose-multiplatform-core/pull/2436)
+- Published `org.jetbrains.compose.material3.adaptive:adaptive-navigation3` library [#2516](https://github.com/JetBrains/compose-multiplatform-core/pull/2516)
+- Add a new configuration option in `ComposeUIViewController` to set end-edge gestures behavior [#2519](https://github.com/JetBrains/compose-multiplatform-core/pull/2519)
+
+### HTML
+
+- Add support of `important` keyword for CSS properties [#5439](https://github.com/JetBrains/compose-multiplatform/pull/5439)
+
+## Fixes
+
+### Multiple Platforms
+
+- Fix application of `baselineShift` parameter in text layout [#2304](https://github.com/JetBrains/compose-multiplatform-core/pull/2304)
+- Fix setting `lineHeight` to `0` in text layout [#2304](https://github.com/JetBrains/compose-multiplatform-core/pull/2304)
+- Align `roundToPx()` behavior between platforms: `NaN` value produces `0` instead of `IllegalArgumentException` on non-JVM platforms now [#2526](https://github.com/JetBrains/compose-multiplatform-core/pull/2526)
+- Added previously missing `ExperimentalComposeUiApi` annotation to platform-specific `DragAndDropTransferData`, `DragAndDropEvent` and `ClipEntry` constructors on Desktop and Web. Working with these APIs already requires this annotation due to types of parameters, so it wasn't supposed to be marked as "stable" yet. You can follow [CMP-7624](https://youtrack.jetbrains.com/issue/CMP-7624) to track the updates about finalizing the shape of these APIs [#2538](https://github.com/JetBrains/compose-multiplatform-core/pull/2538)
+- Fixed `LocalInputModeManager.current.inputMode` not being reset between tests [#2548](https://github.com/JetBrains/compose-multiplatform-core/pull/2548)
+- Fix crash when selecting text that only contains inline content [#2600](https://github.com/JetBrains/compose-multiplatform-core/pull/2600)
+- Fix possible corruption of the layout nodes tree [#2611](https://github.com/JetBrains/compose-multiplatform-core/pull/2611)
+
+### iOS
+
+- Fix incorrect behavior of `WindowInsets.displayCutout` in different interface orientations [#2301](https://github.com/JetBrains/compose-multiplatform-core/pull/2301)
+- Fix incorrect behavior of `WindowInsets.displayCutout` on iPad [#2301](https://github.com/JetBrains/compose-multiplatform-core/pull/2301)
+- Fix the ability to use UIKitViewController inside `Popup`s and `Dialog`s [#2270](https://github.com/JetBrains/compose-multiplatform-core/pull/2270)
+- Fix Accessibility announcing the old state of component [#2327](https://github.com/JetBrains/compose-multiplatform-core/pull/2327)
+- Align the semantics of TextFields with iOS text inputs [#2331](https://github.com/JetBrains/compose-multiplatform-core/pull/2331)
+- Clear `TextField` focus when another view becomes first responder [#2337](https://github.com/JetBrains/compose-multiplatform-core/pull/2337)
+- Fix crash when `parallelRendering` is enabled [#2448](https://github.com/JetBrains/compose-multiplatform-core/pull/2448)
+- Fix text context menu interaction on `Popup`s and `Dialog`s [#2434](https://github.com/JetBrains/compose-multiplatform-core/pull/2434)
+- Fix crash when dragging two Scrollable components with two fingers [#2456](https://github.com/JetBrains/compose-multiplatform-core/pull/2456)
+- Fix the crash that occurs when the magnifier appears in text fields that are zero size [#2460](https://github.com/JetBrains/compose-multiplatform-core/pull/2460)
+- Fix Lifecycle status updates for multi-window applications using `UIScene` notifications [#2472](https://github.com/JetBrains/compose-multiplatform-core/pull/2472)
+- Support updating of the `WindowInfo.isWindowFocused` property when the window's state changes [#2482](https://github.com/JetBrains/compose-multiplatform-core/pull/2482)
+- Fix the text removal issue when inputting text using dictation [#2488](https://github.com/JetBrains/compose-multiplatform-core/pull/2488)
+- Fix `onKeyEvent` handling when `Full Keyboard Access` is enabled [#2494](https://github.com/JetBrains/compose-multiplatform-core/pull/2494)
+- Fix incorrect tap responses in `Dialog` when `LocalDensity` is modified [#2527](https://github.com/JetBrains/compose-multiplatform-core/pull/2527)
+- Fix the spoken text in merged accessibility nodes [#2539](https://github.com/JetBrains/compose-multiplatform-core/pull/2539)
+- Fix an issue where accessibility elements inside other accessibility elements may not be accessible [#2539](https://github.com/JetBrains/compose-multiplatform-core/pull/2539)
+- Fix `NSRangeException` on back gesture [#2605](https://github.com/JetBrains/compose-multiplatform-core/pull/2605)
+- Fix focusing of `Dialog` and `Popup` when the Full Keyboard Mode is enabled [#2606](https://github.com/JetBrains/compose-multiplatform-core/pull/2606)
+- Fix crash in accessibility when `SemanticNode` is not attached [#2616](https://github.com/JetBrains/compose-multiplatform-core/pull/2616)
+
+### Desktop
+
+- Fix non-focusable popup with `compose.layers.type=WINDOW` stealing focus [#2285](https://github.com/JetBrains/compose-multiplatform-core/pull/2285)
+- Change `ComposePanel.getPreferredSize` to return 0x0 instead of `null` [#2283](https://github.com/JetBrains/compose-multiplatform-core/pull/2283)
+- Request initial focus for focusable popups when used from `ComposePanel` in some cases [#2289](https://github.com/JetBrains/compose-multiplatform-core/pull/2289)
+- In experimental `compose.layers.type` modes, fix `Popup`/`Dialog` container size calculation that prevents mouse interactions on base compose scene [#2304](https://github.com/JetBrains/compose-multiplatform-core/pull/2304)
+- Fixed the sizing of unfocusable layers when `compose.layers.type=COMPONENT` is used [#2305](https://github.com/JetBrains/compose-multiplatform-core/pull/2305)
+- `SwingPanel` no longer requires to be manually sized to a fixed value; it will size according to its content's min/pref/max sizes [#2310](https://github.com/JetBrains/compose-multiplatform-core/pull/2310)
+- Made disabled new context menu items actually disabled, including the right semantics [#2347](https://github.com/JetBrains/compose-multiplatform-core/pull/2347)
+- Fixed `ComposePanel` not initially focusing the first focusable node, when running in JetBrains Runtime JVM [#2384](https://github.com/JetBrains/compose-multiplatform-core/pull/2384)
+- Fixed background flashing when a window or dialog are closed [#2403](https://github.com/JetBrains/compose-multiplatform-core/pull/2403)
+- Fix "ComposePanel doesn't use hardware acceleration with `RenderSettings.SwingGraphics` on Linux" [#2422](https://github.com/JetBrains/compose-multiplatform-core/pull/2422)
+- ComposePanel now re-dispatches unconsumed mouse wheel events, allowing scrollable components beneath to be scrolled. To disable this, set the system property `"compose.swing.redispatchMouseWheelEvents"` to `"false"` [#2425](https://github.com/JetBrains/compose-multiplatform-core/pull/2425)
+- Fix background flashing when showing a window/dialog [#2471](https://github.com/JetBrains/compose-multiplatform-core/pull/2471)
+- Fix `SwingPanel` blocking mouse wheel scroll events from going to its parent [#2486](https://github.com/JetBrains/compose-multiplatform-core/pull/2486)
+- Fix the accessibility issue where screen readers cannot review text in a text field [#2553](https://github.com/JetBrains/compose-multiplatform-core/pull/2553)
+- Fix the accessibility issue where scrollable text fields are not accessible for screen readers [#2553](https://github.com/JetBrains/compose-multiplatform-core/pull/2553)
+- Children of nodes with `isTraversalNode` semantics are now ordered according to their `traversalIndex` [#2544](https://github.com/JetBrains/compose-multiplatform-core/pull/2544)
+- [macOs] Fix `[MTLTextureDescriptorInternal validateWithDevice:]` crash when using zero-size `ComposePanel` with `compose.swing.render.on.graphics=true` [#2585](https://github.com/JetBrains/compose-multiplatform-core/pull/2585)
+- [Linux] Support distributions with glibc 2.27 [#2585](https://github.com/JetBrains/compose-multiplatform-core/pull/2585)
+- Fixed a race condition that occurred when multiple processes attempted to unpack Skiko binary files at startup [#2585](https://github.com/JetBrains/compose-multiplatform-core/pull/2585)
+
+### Web
+
+- Mobile. Composite input. When a syllable block is created, a new block is added instead of replacing the old one [#2454](https://github.com/JetBrains/compose-multiplatform-core/pull/2454)
+- Correct drag-and-drop behaviour on mobile devices [#2510](https://github.com/JetBrains/compose-multiplatform-core/pull/2510)
+- Fix incorrect interpretation of `ontouchend` events [#2490](https://github.com/JetBrains/compose-multiplatform-core/pull/2490)
+- Unblock autocomplete and the other keyboard features on mobile iOS [#2529](https://github.com/JetBrains/compose-multiplatform-core/pull/2529)
+- Correct behaviour when a virtual keyboard suggestion was accepted while the cursor was in the middle of the word [#2530](https://github.com/JetBrains/compose-multiplatform-core/pull/2530)
+- Fix the issue where Hangul input behaves inconsistently after deleting with Backspace [#2559](https://github.com/JetBrains/compose-multiplatform-core/pull/2559)
+
+### Resources
+
+- Fix resource access in a Robolectric test environment [#5433](https://github.com/JetBrains/compose-multiplatform/pull/5433)
+- Fixed an issue where resources were not copied when packaging the macOS native target, causing the application to crash when it attempted to read those resources [#5431](https://github.com/JetBrains/compose-multiplatform/pull/5431)
+- Fixed resources generated code to be reproducible between different machines [#5446](https://github.com/JetBrains/compose-multiplatform/pull/5446)
+- Fix a crash when calling `getString` and the Locale has no region specified [#5447](https://github.com/JetBrains/compose-multiplatform/pull/5447)
+- Use the non-empty font as the default when awaiting a asynchronous request completion on the web [#5456](https://github.com/JetBrains/compose-multiplatform/pull/5456)
+- Use Web Cache API for all resources to avoid repeated and redundant HTTP requests [#5379](https://github.com/JetBrains/compose-multiplatform/pull/5379)
+- Fix resource gradle tasks invocation on AGP < 9.0.0 for Android Studio previews [#5478](https://github.com/JetBrains/compose-multiplatform/pull/5478)
+- Update iOS resource copying to an iOS app bundle to support Swift Export libraries [#5480](https://github.com/JetBrains/compose-multiplatform/pull/5480)
+
+### Navigation
+
+- Ignore back gestures in navigation in case of open dialog for non-android targets [#2439](https://github.com/JetBrains/compose-multiplatform-core/pull/2439)
+
+### SavedState
+
+- All platforms have `HasDefaultViewModelProviderFactory` implementation now, and it provides an ability to use `createSavedStateHandle()` function without a navigation library [#2554](https://github.com/JetBrains/compose-multiplatform-core/pull/2554)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.10.0`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.10.0` | [Runtime 1.10.0](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.10.0) |
+| UI | `org.jetbrains.compose.ui:ui*:1.10.0` | [UI 1.10.0](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.10.0) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.10.0` | [Foundation 1.10.0](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.10.0) |
+| Material | `org.jetbrains.compose.material:material*:1.10.0` | [Material 1.10.0](https://developer.android.com/jetpack/androidx/releases/compose-material#1.10.0) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.10.0-alpha05` | [Material3 1.5.0-alpha08](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha08) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha02` | [Material3 Adaptive 1.3.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha03) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.10.0-alpha06` | [Lifecycle 2.10.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.10.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.1` | [Navigation 2.9.4](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.4) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.0.0-alpha06` | [Navigation3 1.0.0](https://developer.android.com/jetpack/androidx/releases/navigation3#1.0.0) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.0.0` | [Navigation Event 1.0.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.11.0-alpha01 (December 2025)
+
+_Changes since 1.10.0-rc02_
+
+## Migration Notes
+
+### Multiple Platforms
+
+- The project has migrated to Kotlin language version and API version `2.2`. The projects depending on Compose Multiplatform need to use the same version or newer [#2614](https://github.com/JetBrains/compose-multiplatform-core/pull/2614)
+
+## Features
+
+### Multiple Platforms
+
+- Clicking outside of any focusable node using the mouse will now clear focus from the currently focused node, if any. This behavior can be disabled by setting `isClearFocusOnMouseDownEnabled = false` in `ComposePanel`, `ComposeWindow` or `ComposeDialog` [#2533](https://github.com/JetBrains/compose-multiplatform-core/pull/2533)
+- Migrate window insets padding modifiers from `composed` API to `InsetsPaddingModifierNode` [#2572](https://github.com/JetBrains/compose-multiplatform-core/pull/2572)
+- Add enter end exit animation for `Dialog`. It can be disabled via `DialogProperties.animateTransition` or via global feature flag `ComposeUiFlags.isDialogAnimationEnabled` [#2596](https://github.com/JetBrains/compose-multiplatform-core/pull/2596)
+
+### Desktop
+
+- Allow specifying AWT `AccessibleRole` directly via `SemanticsPropertyReceiver.awtRole` [#2577](https://github.com/JetBrains/compose-multiplatform-core/pull/2577)
+- Menu items in the context menu for text fields and `SelectionContainer` can now be disabled [#2617](https://github.com/JetBrains/compose-multiplatform-core/pull/2617)
+
+### Gradle Plugin
+
+- Add a compatibility check for runtime libraries to ensure consistency with the expected Compose version [#5485](https://github.com/JetBrains/compose-multiplatform/pull/5485)
+
+## Fixes
+
+### iOS
+
+- Fix incorrectly consumed insets in `ModalBottomSheet` [#2572](https://github.com/JetBrains/compose-multiplatform-core/pull/2572)
+- The rendering queue is running with the highest priority when `parallelRendering` is enabled [#2623](https://github.com/JetBrains/compose-multiplatform-core/pull/2623)
+- Fix possible text styles cache corruption (text color is sometimes randomly black) [#2629](https://github.com/JetBrains/compose-multiplatform-core/pull/2629)
+
+### Desktop
+
+- Fix changing the pointer from one custom cursor to another [#2613](https://github.com/JetBrains/compose-multiplatform-core/pull/2613)
+- Fix exception/crash when pasting in `TextField` in headless mode [#2612](https://github.com/JetBrains/compose-multiplatform-core/pull/2612)
+- When there is no selection in `SelectionContainer`, the "Copy" menu item will be disabled [#2617](https://github.com/JetBrains/compose-multiplatform-core/pull/2617)
+- Fix unnecessary redraws caused by `WindowInsetsRulers` implementation using `RulerScope.coordinates.size` [#2628](https://github.com/JetBrains/compose-multiplatform-core/pull/2628)
+
+### Web
+
+- `WebElementView` is now available in `webMain` source set [#2614](https://github.com/JetBrains/compose-multiplatform-core/pull/2614)
+- Deprecated `CanvasBasedWindow` has been deleted [#2614](https://github.com/JetBrains/compose-multiplatform-core/pull/2614)
+
+### Resources
+
+- Fix crash in `getSystemEnvironment` on headless desktop [#5471](https://github.com/JetBrains/compose-multiplatform/pull/5471)
+
+### Lifecycle
+
+- Fix saveable state restoration on non-android targets [#2615](https://github.com/JetBrains/compose-multiplatform-core/pull/2615)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.11.0-alpha01`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.11.0-alpha01` | [Runtime 1.11.0-alpha01](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.11.0-alpha01) |
+| UI | `org.jetbrains.compose.ui:ui*:1.11.0-alpha01` | [UI 1.11.0-alpha01](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.11.0-alpha01) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.11.0-alpha01` | [Foundation 1.11.0-alpha01](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.11.0-alpha01) |
+| Material | `org.jetbrains.compose.material:material*:1.11.0-alpha01` | [Material 1.11.0-alpha01](https://developer.android.com/jetpack/androidx/releases/compose-material#1.11.0-alpha01) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.11.0-alpha01` | [Material3 1.5.0-alpha10](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha10) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha03` | [Material3 Adaptive 1.3.0-alpha05](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha05) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.10.0-alpha07` | [Lifecycle 2.10.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.10.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.1` | [Navigation 2.9.4](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.4) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.1.0-alpha01` | [Navigation3 1.1.0-alpha01](https://developer.android.com/jetpack/androidx/releases/navigation3#1.1.0-alpha01) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.0.0-rc02` | [Navigation Event 1.0.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.10.0-rc02 (December 2025)
+
+_Changes since 1.10.0-rc01_
+
+## Fixes
+
+### Multiple Platforms
+
+- Fix possible corruption of the layout nodes tree [#2611](https://github.com/JetBrains/compose-multiplatform-core/pull/2611)
+
+### iOS
+
+- Fix crash in accessibility when `SemanticNode` is not attached [#2616](https://github.com/JetBrains/compose-multiplatform-core/pull/2616)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.10.0-rc02`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.10.0-rc02` | [Runtime 1.10.0](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.10.0) |
+| UI | `org.jetbrains.compose.ui:ui*:1.10.0-rc02` | [UI 1.10.0](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.10.0) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.10.0-rc02` | [Foundation 1.10.0](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.10.0) |
+| Material | `org.jetbrains.compose.material:material*:1.10.0-rc02` | [Material 1.10.0](https://developer.android.com/jetpack/androidx/releases/compose-material#1.10.0) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.10.0-alpha05` | [Material3 1.5.0-alpha08](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha08) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha02` | [Material3 Adaptive 1.3.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha03) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.10.0-alpha06` | [Lifecycle 2.10.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.10.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.1` | [Navigation 2.9.4](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.4) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.0.0-alpha06` | [Navigation3 1.0.0](https://developer.android.com/jetpack/androidx/releases/navigation3#1.0.0) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.0.0-rc02` | [Navigation Event 1.0.1](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.1) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.10.0-rc01 (December 2025)
+
+_Changes since 1.10.0-beta02_
+
+## Migration Notes
+
+### iOS
+
+- Removed deprecated since 1.8.0 `defaultUIKitMain()`. Please follow [up-to-date guidelines to create an iOS application](https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-multiplatform-create-first-app.html) [#2578](https://github.com/JetBrains/compose-multiplatform-core/pull/2578)
+
+## Fixes
+
+### Multiple Platforms
+
+- Fix crash when selecting text that only contains inline content [#2600](https://github.com/JetBrains/compose-multiplatform-core/pull/2600)
+
+### iOS
+
+- Fix `NSRangeException` on back gesture [#2605](https://github.com/JetBrains/compose-multiplatform-core/pull/2605)
+- Fix focusing of `Dialog` and `Popup` when the Full Keyboard Mode is enabled [#2606](https://github.com/JetBrains/compose-multiplatform-core/pull/2606)
+
+### Desktop
+
+- [macOs] Fix `[MTLTextureDescriptorInternal validateWithDevice:]` crash when using zero-size `ComposePanel` with `compose.swing.render.on.graphics=true` [#2585](https://github.com/JetBrains/compose-multiplatform-core/pull/2585)
+- [Linux] Support distributions with glibc 2.27 [#2585](https://github.com/JetBrains/compose-multiplatform-core/pull/2585)
+- Fixed a race condition that occurred when multiple processes attempted to unpack Skiko binary files at startup [#2585](https://github.com/JetBrains/compose-multiplatform-core/pull/2585)
+
+### Resources
+
+- _(prerelease fix)_ Fixed compatibility with Kotlin 2.2.20 on Web [#5484](https://github.com/JetBrains/compose-multiplatform/pull/5484)
+
+### Lifecycle
+
+- _(prerelease fix)_ Fixed `lifecycle-viewmodel-compose` 2.10 compatibility with Compose `1.9.*` [#2579](https://github.com/JetBrains/compose-multiplatform-core/pull/2579)
+
+### SavedState
+
+- _(prerelease fix)_ Fix `SavedStateHandles` initialization on web [#2576](https://github.com/JetBrains/compose-multiplatform-core/pull/2576)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.10.0-rc01`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.10.0-rc01` | [Runtime 1.10.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.10.0-rc01) |
+| UI | `org.jetbrains.compose.ui:ui*:1.10.0-rc01` | [UI 1.10.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.10.0-rc01) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.10.0-rc01` | [Foundation 1.10.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.10.0-rc01) |
+| Material | `org.jetbrains.compose.material:material*:1.10.0-rc01` | [Material 1.10.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-material#1.10.0-rc01) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.10.0-alpha05` | [Material3 1.5.0-alpha08](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha08) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha02` | [Material3 Adaptive 1.3.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha03) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.10.0-alpha06` | [Lifecycle 2.10.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.10.0) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.1` | [Navigation 2.9.4](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.4) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.0.0-alpha06` | [Navigation3 1.0.0](https://developer.android.com/jetpack/androidx/releases/navigation3#1.0.0) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.0.0-rc01` | [Navigation Event 1.0.0](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.0) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.1` | [WindowManager 1.5.1](https://developer.android.com/jetpack/androidx/releases/window#1.5.1) |
+
+---
+
+# 1.10.0-beta02 (November 2025)
+
+_Changes since 1.10.0-beta01_
+
+## Fixes
+
+### Multiple Platforms
+
+- Fixed `LocalInputModeManager.current.inputMode` not being reset between tests [#2548](https://github.com/JetBrains/compose-multiplatform-core/pull/2548)
+
+### iOS
+
+- Fix the spoken text in merged accessibility nodes [#2539](https://github.com/JetBrains/compose-multiplatform-core/pull/2539)
+- Fix an issue where accessibility elements inside other accessibility elements may not be accessible [#2539](https://github.com/JetBrains/compose-multiplatform-core/pull/2539)
+- Fix crash on iOS older than 17 when accessibility is enabled [#2541](https://github.com/JetBrains/compose-multiplatform-core/pull/2541)
+
+### Desktop
+
+- Fix the accessibility issue where screen readers cannot review text in a text field [#2553](https://github.com/JetBrains/compose-multiplatform-core/pull/2553)
+- Fix the accessibility issue where scrollable text fields are not accessible for screen readers [#2553](https://github.com/JetBrains/compose-multiplatform-core/pull/2553)
+- Children of nodes with `isTraversalNode` semantics are now ordered according to their `traversalIndex` [#2544](https://github.com/JetBrains/compose-multiplatform-core/pull/2544)
+- _(prerelease fix)_ Fixed issue where it's unable to create run task 'jvmDesktopRun' [#5477](https://github.com/JetBrains/compose-multiplatform/pull/5477)
+- _(prerelease fix)_ Fixed issue where the Java installation could not be found [#5477](https://github.com/JetBrains/compose-multiplatform/pull/5477)
+
+### Web
+
+- Fix the issue where Hangul input behaves inconsistently after deleting with Backspace [#2559](https://github.com/JetBrains/compose-multiplatform-core/pull/2559)
+
+### Resources
+
+- Fix resource gradle tasks invocation on AGP < 9.0.0 for Android Studio previews [#5478](https://github.com/JetBrains/compose-multiplatform/pull/5478)
+- Update iOS resource copying to an iOS app bundle to support Swift Export libraries [#5480](https://github.com/JetBrains/compose-multiplatform/pull/5480)
+
+### SavedState
+
+- All platforms have `HasDefaultViewModelProviderFactory` implementation now, and it provides an ability to use `createSavedStateHandle()` function without a navigation library [#2554](https://github.com/JetBrains/compose-multiplatform-core/pull/2554)
+
+## Components
+
+### Gradle plugin
+
+`org.jetbrains.compose` version `1.10.0-beta02`
+
+### Libraries
+
+| Library group | Coordinates | Based on Jetpack |
+|---------------|-------------|------------------|
+| Runtime | `org.jetbrains.compose.runtime:runtime*:1.10.0-beta02` | [Runtime 1.10.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.10.0-beta02) |
+| UI | `org.jetbrains.compose.ui:ui*:1.10.0-beta02` | [UI 1.10.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.10.0-beta02) |
+| Foundation | `org.jetbrains.compose.foundation:foundation*:1.10.0-beta02` | [Foundation 1.10.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.10.0-beta02) |
+| Material | `org.jetbrains.compose.material:material*:1.10.0-beta02` | [Material 1.10.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-material#1.10.0-beta02) |
+| Material3 | `org.jetbrains.compose.material3:material3*:1.10.0-alpha05` | [Material3 1.5.0-alpha08](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha08) |
+| Material3 Adaptive | `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha02` | [Material3 Adaptive 1.3.0-alpha03](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha03) |
+| Lifecycle | `org.jetbrains.androidx.lifecycle:lifecycle-*:2.10.0-alpha05` | [Lifecycle 2.10.0-rc01](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.10.0-rc01) |
+| Navigation | `org.jetbrains.androidx.navigation:navigation-*:2.9.1` | [Navigation 2.9.4](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.4) |
+| Navigation3 | `org.jetbrains.androidx.navigation3:navigation3-*:1.0.0-alpha05` | [Navigation3 1.0.0-rc01](https://developer.android.com/jetpack/androidx/releases/navigation3#1.0.0-rc01) |
+| Navigation Event | `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.0.0-beta02` | [Navigation Event 1.0.0-rc01](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.0-rc01) |
+| Savedstate | `org.jetbrains.androidx.savedstate:savedstate*:1.4.0-rc01` | [Savedstate 1.4.0](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0) |
+| WindowManager Core | `org.jetbrains.androidx.window:window-core:1.5.0` | [WindowManager 1.5.0](https://developer.android.com/jetpack/androidx/releases/window#1.5.0) |
+
+---
+
+# 1.9.3 (November 2025)
+
+_Changes since 1.9.2_
+
+## Fixes
+
+### iOS
+
+- Fix crash on iOS older than 17 when accessibility is enabled [#2541](https://github.com/JetBrains/compose-multiplatform-core/pull/2541)
+
+### Gradle Plugin
+
+- Support AGP 9.0.0 [#5391](https://github.com/JetBrains/compose-multiplatform/pull/5391)
+
+## Dependencies
+
+- Gradle Plugin `org.jetbrains.compose`, version `1.9.3`. Based on Jetpack Compose libraries:
+  - [Runtime 1.9.4](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.9.4)
+  - [UI 1.9.4](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.9.4)
+  - [Foundation 1.9.4](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.9.4)
+  - [Material 1.9.4](https://developer.android.com/jetpack/androidx/releases/compose-material#1.9.4)
+  - [Material3 1.4.0](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.4.0)
+
+- Compose Material3 libraries `org.jetbrains.compose.material3:material3*:1.9.0`. Based on [Jetpack Compose Material3 1.4.0](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.4.0)
+- Compose Material3 Adaptive libraries `org.jetbrains.compose.material3.adaptive:adaptive*:1.2.0`. Based on [Jetpack Compose Material3 Adaptive 1.2.0](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.2.0)
+- Lifecycle libraries `org.jetbrains.androidx.lifecycle:lifecycle-*:2.9.6`. Based on [Jetpack Lifecycle 2.9.4](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.4)
+- Navigation libraries `org.jetbrains.androidx.navigation:navigation-*:2.9.1`. Based on [Jetpack Navigation 2.9.4](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.4)
+- Savedstate library `org.jetbrains.androidx.savedstate:savedstate*:1.3.6`. Based on [Jetpack Savedstate 1.3.3](https://developer.android.com/jetpack/androidx/releases/savedstate#1.3.3)
+- WindowManager Core library `org.jetbrains.androidx.window:window-core:1.4.0`. Based on [Jetpack WindowManager 1.4.0](https://developer.android.com/jetpack/androidx/releases/window#1.4.0)
+
+---
+
+# 1.10.0-beta01 (November 2025)
+
+_Changes since 1.10.0-alpha03_
+
+## Highlights
+
+### Desktop
+
+- Compose Hot Reload Gradle plugin is bundled with Compose Gradle plugin (no need to configure it separately) [#5444](https://github.com/JetBrains/compose-multiplatform/pull/5444)
+
+## Known Issues
+
+### Multiple Platforms
+
+- Due to the bundled Hot Reload Gradle plugin, Compose Multiplatform requires Kotlin version 2.1.20 or higher [#5444](https://github.com/JetBrains/compose-multiplatform/pull/5444)
+
+## Migration Notes
+
+### Multiple Platforms
+
+- Remove experimental annotation from `usePlatformInsets`, `useSoftwareKeyboardInset` and `scrimColor` in `DialogProperties` [#2495](https://github.com/JetBrains/compose-multiplatform-core/pull/2495)
+- Remove experimental annotation from `usePlatformDefaultWidth`, `usePlatformInsets` in `PopupProperties` [#2495](https://github.com/JetBrains/compose-multiplatform-core/pull/2495)
+- Deprecation level of `Popup` overloads without `PopupProperties` parameter changed from `WARNING` to `ERROR` [#2495](https://github.com/JetBrains/compose-multiplatform-core/pull/2495)
+- Dependency aliases in Gradle plugin (e.g. `compose.ui`) are now deprecated. Use provided direct artifact coordinates and add them to the version catalog [#5462](https://github.com/JetBrains/compose-multiplatform/pull/5462)
+
+## Features
+
+### iOS
+
+- Add support for self-sizing of UIKit interop views in Compose [#2485](https://github.com/JetBrains/compose-multiplatform-core/pull/2485)
+- Add experimental `UIKitInteropProperties.placedAsOverlay` flag, which allows to place interop views above the Compose canvas. This allows interop views with a transparent background or shader effect to be used [#2501](https://github.com/JetBrains/compose-multiplatform-core/pull/2501)
+
+### Web
+
+- Esc button calls back navigation event on the web now [#2499](https://github.com/JetBrains/compose-multiplatform-core/pull/2499)
+- Add support of `important` keyword for CSS properties [#5439](https://github.com/JetBrains/compose-multiplatform/pull/5439)
+
+### Navigation
+
+- Published `org.jetbrains.compose.material3.adaptive:adaptive-navigation3` library [#2516](https://github.com/JetBrains/compose-multiplatform-core/pull/2516)
+- Add a new configuration option in `ComposeUIViewController` to set end-edge gestures behavior [#2519](https://github.com/JetBrains/compose-multiplatform-core/pull/2519)
+
+## Fixes
+
+### Multiple Platforms
+
+- Align `roundToPx()` behavior between platforms: `NaN` value produces `0` instead of `IllegalArgumentException` on non-JVM platforms now [#2526](https://github.com/JetBrains/compose-multiplatform-core/pull/2526)
+- Added previously missing `ExperimentalComposeUiApi` annotation to platform-specific `DragAndDropTransferData`, `DragAndDropEvent` and `ClipEntry` constructors on Desktop and Web. Working with these APIs already requires this annotation due to types of parameters, so it wasn't supposed to be marked as "stable" yet. You can follow [CMP-7624](https://youtrack.jetbrains.com/issue/CMP-7624) to track the updates about finalizing the shape of these APIs [#2538](https://github.com/JetBrains/compose-multiplatform-core/pull/2538)
+
+### iOS
+
+- Fix `onKeyEvent` handling when `Full Keyboard Access` is enabled [#2494](https://github.com/JetBrains/compose-multiplatform-core/pull/2494)
+- Fix incorrect tap responses in `Dialog` when `LocalDensity` is modified [#2527](https://github.com/JetBrains/compose-multiplatform-core/pull/2527)
+- _(prerelease fix)_ Fix crash when interacting with scrollables with overscroll [#2532](https://github.com/JetBrains/compose-multiplatform-core/pull/2532)
+
+### Desktop
+
+- Fix `SwingPanel` blocking mouse wheel scroll events from going to its parent [#2486](https://github.com/JetBrains/compose-multiplatform-core/pull/2486)
+
+### Web
+
+- Correct drag-and-drop behaviour on mobile devices [#2510](https://github.com/JetBrains/compose-multiplatform-core/pull/2510)
+- Fix incorrect interpretation of `ontouchend` events [#2490](https://github.com/JetBrains/compose-multiplatform-core/pull/2490)
+- Unblock autocomplete and the other keyboard features on mobile iOS [#2529](https://github.com/JetBrains/compose-multiplatform-core/pull/2529)
+- Correct behaviour when a virtual keyboard suggestion was accepted while the cursor was in the middle of the word [#2530](https://github.com/JetBrains/compose-multiplatform-core/pull/2530)
+
+### Resources
+
+- Use Web Cache API for all resources to avoid repeated and redundant HTTP requests [#5379](https://github.com/JetBrains/compose-multiplatform/pull/5379)
+
+## Dependencies
+
+- Gradle Plugin `org.jetbrains.compose`, version `1.10.0-beta01`. Based on Jetpack Compose libraries:
+  - [Runtime 1.10.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.10.0-beta01)
+  - [UI 1.10.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.10.0-beta01)
+  - [Foundation 1.10.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.10.0-beta01)
+  - [Material 1.10.0-beta01](https://developer.android.com/jetpack/androidx/releases/compose-material#1.10.0-beta01)
+  - [Material3 1.4.0](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.4.0)
+
+- Compose Material3 libraries `org.jetbrains.compose.material3:material3*:1.10.0-alpha04`. Based on [Jetpack Compose Material3 1.5.0-alpha07](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha07)
+- Compose Material3 Adaptive libraries `org.jetbrains.compose.material3.adaptive:adaptive*:1.3.0-alpha01`. Based on [Jetpack Compose Material3 Adaptive 1.3.0-alpha02](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.3.0-alpha02)
+- Lifecycle libraries `org.jetbrains.androidx.lifecycle:lifecycle-*:2.10.0-alpha04`. Based on [Jetpack Lifecycle 2.10.0-beta01](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.10.0-beta01)
+- Navigation libraries `org.jetbrains.androidx.navigation:navigation-*:2.9.1`. Based on [Jetpack Navigation 2.9.4](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.4)
+- Navigation 3 libraries `org.jetbrains.androidx.navigation3:navigation3-*:1.0.0-alpha04`. Based on [Jetpack Navigation 3](https://developer.android.com/jetpack/androidx/releases/navigation3#1.0.0-beta01)
+- Navigation Event library `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.0.0-beta01`. Based on [Jetpack Navigation Event 1.0.0-beta01](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.0-beta01)
+- Savedstate library `org.jetbrains.androidx.savedstate:savedstate*:1.4.0-beta01`. Based on [Jetpack Savedstate 1.4.0-rc01](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0-rc01)
+- WindowManager Core library `org.jetbrains.androidx.window:window-core:1.5.0-rc01`. Based on [Jetpack WindowManager 1.5.0](https://developer.android.com/jetpack/androidx/releases/window#1.5.0)
+
+---
+
+# 1.9.2 (October 2025)
+
+_Changes since 1.9.1_
+
+## Fixes
+
+### Multiple Platforms
+
+- Prevent possible symbol duplicates in `savedstate-compose` due to redirects to Google's `runtime-saveable` that supports all KMP platforms [#2503](https://github.com/JetBrains/compose-multiplatform-core/pull/2503)
+
+### Web
+
+- Removed an outline on a `Canvas` element when it's focused [#2450](https://github.com/JetBrains/compose-multiplatform-core/pull/2450)
+- Fix focus with Tab behaviour in Text Fields [#2452](https://github.com/JetBrains/compose-multiplatform-core/pull/2452)
+
+## Dependencies
+
+- Gradle Plugin `org.jetbrains.compose`, version `1.9.2`. Based on Jetpack Compose libraries:
+  - [Runtime 1.9.4](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.9.4)
+  - [UI 1.9.4](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.9.4)
+  - [Foundation 1.9.4](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.9.4)
+  - [Material 1.9.4](https://developer.android.com/jetpack/androidx/releases/compose-material#1.9.4)
+  - [Material3 1.4.0](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.4.0)
+
+- Compose Material3 libraries `org.jetbrains.compose.material3:material3*:1.9.0`. Based on [Jetpack Compose Material3 1.4.0](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.4.0)
+- Compose Material3 Adaptive libraries `org.jetbrains.compose.material3.adaptive:adaptive*:1.2.0`. Based on [Jetpack Compose Material3 Adaptive 1.2.0](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.2.0)
+- Lifecycle libraries `org.jetbrains.androidx.lifecycle:lifecycle-*:2.9.5`. Based on [Jetpack Lifecycle 2.9.4](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.4)
+- Navigation libraries `org.jetbrains.androidx.navigation:navigation-*:2.9.1`. Based on [Jetpack Navigation 2.9.4](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.4)
+- Savedstate library `org.jetbrains.androidx.savedstate:savedstate*:1.3.5`. Based on [Jetpack Savedstate 1.3.3](https://developer.android.com/jetpack/androidx/releases/savedstate#1.3.3)
+- WindowManager Core library `org.jetbrains.androidx.window:window-core:1.4.0`. Based on [Jetpack WindowManager 1.4.0](https://developer.android.com/jetpack/androidx/releases/window#1.4.0)
+
+---
+
+# 1.10.0-alpha03 (October 2025)
+
+_Changes since 1.10.0-alpha02_
+
+## Migration Notes
+
+### Multiple Platforms
+
+- _(prerelease fix)_ Disabled (by default) the new text context menus until they are fully supported. You can enable them by setting `ComposeFoundationFlags.isNewContextMenuEnabled = true` [#2466](https://github.com/JetBrains/compose-multiplatform-core/pull/2466)
+- Deprecate `org.jetbrains.compose.ui.tooling.preview.Preview` annotation in favor of `androidx.compose.ui.tooling.preview.Preview` to reduce variety of Preview annotations [#5453](https://github.com/JetBrains/compose-multiplatform/pull/5453)
+
+### iOS
+
+- Remove experimental annotation from `LocalUIView` [#2478](https://github.com/JetBrains/compose-multiplatform-core/pull/2478)
+
+### Desktop
+
+- Deprecate `androidx.compose.desktop.ui.tooling.preview.Preview` annotation in favor of `androidx.compose.ui.tooling.preview.Preview` to reduce variety of Preview annotations [#2474](https://github.com/JetBrains/compose-multiplatform-core/pull/2474)
+
+## Features
+
+### Lifecycle
+
+- Publish multiplatform `lifecycle-viewmodel-navigation3` library [#2476](https://github.com/JetBrains/compose-multiplatform-core/pull/2476)
+
+## Fixes
+
+### Multiple Platforms
+
+- _(prerelease fix)_ Provide `LocalWindowInfo.current.containerDpSize` value [#2493](https://github.com/JetBrains/compose-multiplatform-core/pull/2493)
+
+### iOS
+
+- Fix crash when `parallelRendering` is enabled [#2448](https://github.com/JetBrains/compose-multiplatform-core/pull/2448)
+- Fix text context menu interaction on `Popup`s and `Dialog`s [#2434](https://github.com/JetBrains/compose-multiplatform-core/pull/2434)
+- Fix crash when dragging two Scrollable components with two fingers [#2456](https://github.com/JetBrains/compose-multiplatform-core/pull/2456)
+- Fix the crash that occurs when the magnifier appears in text fields that are zero size [#2460](https://github.com/JetBrains/compose-multiplatform-core/pull/2460)
+- Fix Lifecycle status updates for multi-window applications using `UIScene` notifications [#2472](https://github.com/JetBrains/compose-multiplatform-core/pull/2472)
+- Support updating of the `WindowInfo.isWindowFocused` property when the window's state changes [#2482](https://github.com/JetBrains/compose-multiplatform-core/pull/2482)
+- Fix the text removal issue when inputting text using dictation [#2488](https://github.com/JetBrains/compose-multiplatform-core/pull/2488)
+
+### Desktop
+
+- ComposePanel now re-dispatches unconsumed mouse wheel events, allowing scrollable components beneath to be scrolled. To disable this, set the system property `"compose.swing.redispatchMouseWheelEvents"` to `"false"` [#2425](https://github.com/JetBrains/compose-multiplatform-core/pull/2425)
+- Fix background flashing when showing a window/dialog [#2471](https://github.com/JetBrains/compose-multiplatform-core/pull/2471)
+
+### Web
+
+- Removed an outline on a `Canvas` element when it's focused [#2450](https://github.com/JetBrains/compose-multiplatform-core/pull/2450)
+- Fix focus with Tab behaviour in Text Fields [#2452](https://github.com/JetBrains/compose-multiplatform-core/pull/2452)
+- Mobile. Composite input. When a syllable block is created, a new block is added instead of replacing the old one [#2454](https://github.com/JetBrains/compose-multiplatform-core/pull/2454)
+
+### Resources
+
+- Fixed an issue where resources were not copied when packaging the macOS native target, causing the application to crash when it attempted to read those resources [#5431](https://github.com/JetBrains/compose-multiplatform/pull/5431)
+- Fixed resources generated code to be reproducible between different machines [#5446](https://github.com/JetBrains/compose-multiplatform/pull/5446)
+- Fix a crash when calling `getString` and the Locale has no region specified [#5447](https://github.com/JetBrains/compose-multiplatform/pull/5447)
+- Use the non-empty font as the default when awaiting a asynchronous request completion on the web [#5456](https://github.com/JetBrains/compose-multiplatform/pull/5456)
+
+### Navigation
+
+- Ignore back gestures in navigation in case of open dialog for non-android targets [#2439](https://github.com/JetBrains/compose-multiplatform-core/pull/2439)
+
+## Dependencies
+
+- Gradle Plugin `org.jetbrains.compose`, version `1.10.0-alpha03`. Based on Jetpack Compose libraries:
+  - [Runtime 1.10.0-alpha05](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.10.0-alpha05)
+  - [UI 1.10.0-alpha05](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.10.0-alpha05)
+  - [Foundation 1.10.0-alpha05](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.10.0-alpha05)
+  - [Material 1.10.0-alpha05](https://developer.android.com/jetpack/androidx/releases/compose-material#1.10.0-alpha05)
+  - [Material3 1.5.0-alpha06](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha06)
+
+- Compose Material3 libraries `org.jetbrains.compose.material3:material3*:1.10.0-alpha03`. Based on [Jetpack Compose Material3 1.5.0-alpha06](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha06)
+- Compose Material3 Adaptive libraries `org.jetbrains.compose.material3.adaptive:adaptive*:1.2.0-beta01`. Based on [Jetpack Compose Material3 Adaptive 1.2.0-rc01](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.2.0-rc01)
+- Lifecycle libraries `org.jetbrains.androidx.lifecycle:lifecycle-*:2.10.0-alpha03`. Based on [Jetpack Lifecycle 2.10.0-alpha05](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.10.0-alpha05)
+- Navigation libraries `org.jetbrains.androidx.navigation:navigation-*:2.9.1`. Based on [Jetpack Navigation 2.9.4](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.4)
+- Navigation 3 libraries `org.jetbrains.androidx.navigation3:navigation3-*:1.0.0-alpha03`. Based on [Jetpack Navigation 3](https://developer.android.com/jetpack/androidx/releases/navigation3#1.0.0-alpha11)
+- Navigation Event library `org.jetbrains.androidx.navigationevent:navigationevent-compose:1.0.0-alpha02`. Based on [Jetpack Navigation Event 1.0.0-beta01](https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.0-beta01)
+- Savedstate library `org.jetbrains.androidx.savedstate:savedstate:1.4.0-alpha03`. Based on [Jetpack Savedstate 1.4.0-beta01](https://developer.android.com/jetpack/androidx/releases/savedstate#1.4.0-beta01)
+- WindowManager Core library `org.jetbrains.androidx.window:window-core:1.5.0-beta01`. Based on [Jetpack WindowManager 1.5.0](https://developer.android.com/jetpack/androidx/releases/window#1.5.0)
+
+---
+
+# 1.9.1 (October 2025)
+
+_Changes since 1.9.0_
+
+## Migration Notes
+
+### Multiple Platforms
+
+- `compose.material3` alias from Gradle plugin now points to `org.jetbrains.compose.material3:material3:1.9.0` (based on Jetpack Compose Material3 `1.4.0`), it was `org.jetbrains.compose.material3:material3:1.8.2` (based on Jetpack Compose Material3 `1.3.2`) in Compose Multiplatform `1.9.0`. If you want to stay on the same minor version, replace the alias by an explicit dependency: [#5441](https://github.com/JetBrains/compose-multiplatform/pull/5441)
+
+  ```
+  // was
+  implementation(compose.material3)
+
+  // replace by
+  implementation("org.jetbrains.compose.material3:material3:1.8.2")
+  ```
+
+## Fixes
+
+### iOS
+
+- Add ability to reach internal accessibility elements inside accessibility nodes [#2416](https://github.com/JetBrains/compose-multiplatform-core/pull/2416)
+- Fix input session restarts triggered by `PlatformImeOptionsImpl` not being `@Immutable` [#2413](https://github.com/JetBrains/compose-multiplatform-core/pull/2413)
+- Fix crash when removing characters after string replacement [#2361](https://github.com/JetBrains/compose-multiplatform-core/pull/2361)
+- Fix context menu appearance for text fields with transformation [#2377](https://github.com/JetBrains/compose-multiplatform-core/pull/2377)
+
+### Desktop
+
+- `ComposePanel` can now re-dispatch unconsumed mouse wheel events, allowing scrollable components beneath to be scrolled. To enable this behavior, set the system property `"compose.swing.redispatchMouseWheelEvents"` to `"true"` [#2438](https://github.com/JetBrains/compose-multiplatform-core/pull/2438)
+
+## Dependencies
+
+- Gradle Plugin `org.jetbrains.compose`, version `1.9.1`. Based on Jetpack Compose libraries:
+  - [Runtime 1.9.3](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.9.3)
+  - [UI 1.9.3](https://developer.android.com/jetpack/androidx/releases/compose-ui#1.9.3)
+  - [Foundation 1.9.3](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.9.3)
+  - [Material 1.9.3](https://developer.android.com/jetpack/androidx/releases/compose-material#1.9.3)
+  - [Material3 1.4.0](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.4.0)
+
+- Compose Material3 libraries `org.jetbrains.compose.material3:material3*:1.9.0`. Based on [Jetpack Compose Material3 1.4.0](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.4.0)
+- Compose Material3 Adaptive libraries `org.jetbrains.compose.material3.adaptive:adaptive*:1.2.0-alpha05`. Based on [Jetpack Compose Material3 Adaptive 1.2.0-alpha10](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#1.2.0-alpha10)
+- Lifecycle libraries `org.jetbrains.androidx.lifecycle:lifecycle-*:2.9.5`. Based on [Jetpack Lifecycle 2.9.4](https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.4)
+- Navigation libraries `org.jetbrains.androidx.navigation:navigation-*:2.9.1`. Based on [Jetpack Navigation 2.9.4](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.4)
+- Savedstate library `org.jetbrains.androidx.savedstate:savedstate:1.3.5`. Based on [Jetpack Savedstate 1.3.3](https://developer.android.com/jetpack/androidx/releases/savedstate#1.3.3)
+- WindowManager Core library `org.jetbrains.androidx.window:window-core:1.4.0`. Based on [Jetpack WindowManager 1.4.0](https://developer.android.com/jetpack/androidx/releases/window#1.4.0)
+
+---
+
 # 1.10.0-alpha02 (October 2025)
 
 _Changes since 1.10.0-alpha01_
@@ -701,19 +3920,19 @@ _Changes since 1.8.1_
 - Fixed a memory leak and performance degradation when `ComposeUiFlags.isRectTrackingEnabled` set to `true` (by default) [#2123](https://github.com/JetBrains/compose-multiplatform-core/pull/2123)
 - Fixed caret placement near glyphs if glyphs are compound symbols and part of them are non-spacing marks [#2155](https://github.com/JetBrains/compose-multiplatform-core/pull/2155)
 - Support Preview parameters for Previews in common source sets in IJ and AS. Note: IDEs also need to implement support on their end. Please check the respective IDE release notes to confirm this is supported [#5323](https://github.com/JetBrains/compose-multiplatform/pull/5323)
-  
+
   Example usage:
-  
+
   ```
   import androidx.compose.runtime.Composable
   import org.jetbrains.compose.ui.tooling.preview.Preview
   import org.jetbrains.compose.ui.tooling.preview.PreviewParameter
   import org.jetbrains.compose.ui.tooling.preview.PreviewParameterProvider
-  
+
   class MyPreviewParameterProvider : PreviewParameterProvider<String> {
     override val values = sequenceOf("Hello, Compose!", "Hello, World!")
   }
-  
+
   /**
    * This function will generate two preview images with different texts.
    */
@@ -723,7 +3942,7 @@ _Changes since 1.8.1_
     Text(text)
   }
   ```
-  
+
 
 ### Desktop
 
@@ -3832,7 +7051,7 @@ This version of Compose Multiplatform is based on the next Jetpack Compose libra
 
 ### Fixes
 * [Expanded `ModalBottomSheet`: scrim doesn't occupy complete screen](https://github.com/JetBrains/compose-multiplatform/issues/3701)
-* [Fix interop view intercepting touches for popups](https://github.com/JetBrains/compose-multiplatform-core/pull/835) 
+* [Fix interop view intercepting touches for popups](https://github.com/JetBrains/compose-multiplatform-core/pull/835)
 * [Fix applying `WindowInsets` inside `Popup`/`Dialog`](https://github.com/JetBrains/compose-multiplatform-core/pull/832)
 
 
@@ -4659,7 +7878,7 @@ import androidx.compose.ui.window.application
 fun main() = application {
     val scope = rememberCoroutineScope()
     val someApplicationObject = remember(scope) { SomeApplicationObject(scope) }
-    
+
     DisposableEffect(Unit) {
         SomeGlobalObject.init(scope)
         onDispose {  }
@@ -4784,7 +8003,7 @@ This version of Compose Multiplatform is based on the next Jetpack Compose libra
 
 ### API changes
 - Controlled Inputs were added
-- New API for testing - test-utils was added 
+- New API for testing - test-utils was added
 
 # 1.0.0-alpha (Aug 2021)
 ## Common

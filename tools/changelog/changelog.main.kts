@@ -38,7 +38,7 @@
  * 6. OK
  */
 
-@file:Repository("https://repo1.maven.org/maven2/")
+@file:Repository("https://cache-redirector.jetbrains.com/maven-central")
 @file:DependsOn("com.google.code.gson:gson:2.10.1")
 
 import com.google.gson.Gson
@@ -55,9 +55,12 @@ import java.time.format.DateTimeFormatter
 import java.util.*
 import kotlin.system.exitProcess
 
-val changelogFile = __FILE__.resolve("../../../CHANGELOG.md").canonicalFile
-val prFormatFile = File("PR_FORMAT.md")
+val scriptDir = getScriptPathFromArgs().parentFile
+
+val changelogFile = scriptDir.parentFile.parentFile.resolve("CHANGELOG.md")
+val prFormatFile = scriptDir.resolve("PR_FORMAT.md")
 val prFormatLink = "https://github.com/JetBrains/compose-multiplatform/blob/master/tools/changelog/PR_FORMAT.md"
+val youTrackLinkRegex = Regex("""\byoutrack\.jetbrains\.com(?![a-z0-9.-])""", RegexOption.IGNORE_CASE)
 
 val argsKeyless = args
     .filter { !it.contains("=") }
@@ -67,6 +70,10 @@ val argsKeyToValue = args
     .associate { it.substringBefore("=") to it.substringAfter("=") }
 
 val token = argsKeyToValue["token"]
+
+val teamcityConfigRepo = "ssh://git@git.jetbrains.team/ui/compose-teamcity-config.git"
+val libraryKtPath = ".teamcity/compose/Library.kt"
+val localLibraryKtPath = scriptDir.parentFile.parentFile.resolve(".teamcity/src/compose/Library.kt")
 
 // Parse sections from [PR_FORMAT.md]
 fun parseSections(title: String) = prFormatFile
@@ -80,6 +87,44 @@ fun parseSections(title: String) = prFormatFile
 
 val standardSections = parseSections("### Sections")
 val standardSubsections = parseSections("### Subsections")
+
+/**
+ * A row of the `### Libraries` table in CHANGELOG.md
+ */
+data class LibraryRow(
+    /** The first column, for example `Runtime` */
+    val title: String,
+    /** Maven coordinates without a version, for example `org.jetbrains.compose.runtime:runtime*` */
+    val coordinates: String,
+    /**
+     * The name in the `Library` enum of [libraryKtPath]
+     */
+    val libraryKey: String?,
+    /** The key in redirectversions.toml, without the `androidx.` prefix */
+    val redirectKey: String,
+    /** The page in https://developer.android.com/jetpack/androidx/releases/ */
+    val jetpackPage: String,
+    /** The link text before the Jetpack version */
+    val jetpackTitle: String = title,
+)
+
+/**
+ * The content of the `### Libraries` table, in the order the rows are shown
+ */
+val libraryRows = listOf(
+    LibraryRow("Runtime", "org.jetbrains.compose.runtime:runtime*", "COMPOSE", "compose", "compose-runtime"),
+    LibraryRow("UI", "org.jetbrains.compose.ui:ui*", "COMPOSE", "compose", "compose-ui"),
+    LibraryRow("Foundation", "org.jetbrains.compose.foundation:foundation*", "COMPOSE", "compose", "compose-foundation"),
+    LibraryRow("Material", "org.jetbrains.compose.material:material*", "COMPOSE", "compose", "compose-material"),
+    LibraryRow("Material3", "org.jetbrains.compose.material3:material3*", "COMPOSE_MATERIAL3", "compose.material3", "compose-material3"),
+    LibraryRow("Material3 Adaptive", "org.jetbrains.compose.material3.adaptive:adaptive*", "COMPOSE_MATERIAL3_ADAPTIVE", "compose.material3.adaptive", "compose-material3-adaptive"),
+    LibraryRow("Lifecycle", "org.jetbrains.androidx.lifecycle:lifecycle-*", "LIFECYCLE", "lifecycle", "lifecycle"),
+    LibraryRow("Navigation", "org.jetbrains.androidx.navigation:navigation-*", "NAVIGATION", "navigation", "navigation"),
+    LibraryRow("Navigation3", "org.jetbrains.androidx.navigation3:navigation3-*", "NAVIGATION_3", "navigation3", "navigation3"),
+    LibraryRow("Navigation Event", "org.jetbrains.androidx.navigationevent:navigationevent-compose", "NAVIGATION_EVENT", "navigationevent", "navigationevent"),
+    LibraryRow("Savedstate", "org.jetbrains.androidx.savedstate:savedstate*", "SAVEDSTATE", "savedstate", "savedstate"),
+    LibraryRow("WindowManager Core", "org.jetbrains.androidx.window:window-core", null, "window", "window", jetpackTitle = "WindowManager"),
+)
 
 println()
 
@@ -116,31 +161,8 @@ fun generateChangelog() {
             println("Can't find $libName previous version. Using PLACEHOLDER")
         }
 
-    fun formatAndroidxLibVersion(libName: String) =
-        androidxLibToVersion[libName] ?: "PLACEHOLDER".also {
-            println("Can't find $libName version. Using PLACEHOLDER")
-        }
-
-    fun formatAndroidxLibRedirectingVersion(libName: String) =
-        androidxLibToRedirectionVersion[libName] ?: "PLACEHOLDER".also {
-            println("Can't find $libName redirection version. Using PLACEHOLDER")
-        }
-
-    val versionCompose = formatAndroidxLibVersion("COMPOSE")
-    val versionComposeMaterial3 = formatAndroidxLibVersion("COMPOSE_MATERIAL3")
-    val versionComposeMaterial3Adaptive = formatAndroidxLibVersion("COMPOSE_MATERIAL3_ADAPTIVE")
-    val versionLifecycle = formatAndroidxLibVersion("LIFECYCLE")
-    val versionNavigationEvent = formatAndroidxLibVersion("NAVIGATION_EVENT")
-    val versionSavedstate = formatAndroidxLibVersion("SAVEDSTATE")
-    val versionWindow = formatAndroidxLibVersion("WINDOW")
-
-    val versionRedirectingCompose = formatAndroidxLibRedirectingVersion("compose")
-    val versionRedirectingComposeMaterial3 = formatAndroidxLibRedirectingVersion("compose.material3")
-    val versionRedirectingComposeMaterial3Adaptive = formatAndroidxLibRedirectingVersion("compose.material3.adaptive")
-    val versionRedirectingLifecycle = formatAndroidxLibRedirectingVersion("lifecycle")
-    val versionRedirectingNavigationEvent = formatAndroidxLibRedirectingVersion("navigationevent")
-    val versionRedirectingSavedstate = formatAndroidxLibRedirectingVersion("savedstate")
-    val versionRedirectingWindow = formatAndroidxLibRedirectingVersion("window")
+    val versionCompose = androidxLibToVersion["COMPOSE"]
+        ?: error("Can't find the COMPOSE version in $libraryKtPath for $versionCommit")
 
     val versionName = versionCompose
 
@@ -162,6 +184,28 @@ fun generateChangelog() {
         val previousVersionInChangelog = previousChangelog.substringAfter("# ").substringBefore(" (")
         previousVersionCommit = "v$previousVersionInChangelog"
         previousVersion = previousVersionInChangelog
+    }
+
+    val previouslyPublished = parsePublishedLibraries(previousChangelog)
+
+    /**
+     * Format a single row of the `### Libraries` table.
+     */
+    fun formatLibraryRow(row: LibraryRow): String {
+        fun placeholder(what: String) = "PLACEHOLDER".also {
+            println("Can't find $what for '${row.title}'. Using PLACEHOLDER")
+        }
+
+        val publishedVersion = row.libraryKey?.let(androidxLibToVersion::get)
+        val version = publishedVersion
+            ?: previouslyPublished[row.title]?.version
+            ?: placeholder("a version")
+        val redirectVersion = publishedVersion?.let { androidxLibToRedirectionVersion[row.redirectKey] }
+            ?: previouslyPublished[row.title]?.redirectVersion
+            ?: placeholder("a redirection version")
+
+        val jetpackLink = "https://developer.android.com/jetpack/androidx/releases/${row.jetpackPage}#$redirectVersion"
+        return "| ${row.title} | `${row.coordinates}:$version` | [${row.jetpackTitle} $redirectVersion]($jetpackLink) |"
     }
 
     fun getChangelog(firstCommit: String, lastCommit: String, firstVersion: String, lastVersion: String): String {
@@ -204,30 +248,19 @@ fun generateChangelog() {
                         }
                 }
 
-            append(
-                """
-                    ## Dependencies
-
-                    - Gradle Plugin `org.jetbrains.compose`, version `$versionCompose`. Based on Jetpack Compose libraries:
-                      - [Runtime $versionRedirectingCompose](https://developer.android.com/jetpack/androidx/releases/compose-runtime#$versionRedirectingCompose)
-                      - [UI $versionRedirectingCompose](https://developer.android.com/jetpack/androidx/releases/compose-ui#$versionRedirectingCompose)
-                      - [Foundation $versionRedirectingCompose](https://developer.android.com/jetpack/androidx/releases/compose-foundation#$versionRedirectingCompose)
-                      - [Material $versionRedirectingCompose](https://developer.android.com/jetpack/androidx/releases/compose-material#$versionRedirectingCompose)
-                      - [Material3 $versionRedirectingComposeMaterial3](https://developer.android.com/jetpack/androidx/releases/compose-material3#$versionRedirectingComposeMaterial3)
-
-                    - Compose Material3 libraries `org.jetbrains.compose.material3:material3*:$versionComposeMaterial3`. Based on [Jetpack Compose Material3 $versionRedirectingComposeMaterial3](https://developer.android.com/jetpack/androidx/releases/compose-material3#$versionRedirectingComposeMaterial3)
-                    - Compose Material3 Adaptive libraries `org.jetbrains.compose.material3.adaptive:adaptive*:$versionComposeMaterial3Adaptive`. Based on [Jetpack Compose Material3 Adaptive $versionRedirectingComposeMaterial3Adaptive](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive#$versionRedirectingComposeMaterial3Adaptive)
-                    - Lifecycle libraries `org.jetbrains.androidx.lifecycle:lifecycle-*:$versionLifecycle`. Based on [Jetpack Lifecycle $versionRedirectingLifecycle](https://developer.android.com/jetpack/androidx/releases/lifecycle#$versionRedirectingLifecycle)
-                    - Navigation libraries `org.jetbrains.androidx.navigation:navigation-*:2.9.0`. Based on [Jetpack Navigation 2.9.1](https://developer.android.com/jetpack/androidx/releases/navigation#2.9.1)
-                    - Navigation Event library `org.jetbrains.androidx.navigationevent:navigationevent-compose:$versionNavigationEvent`. Based on [Jetpack Navigation Event $versionRedirectingNavigationEvent](https://developer.android.com/jetpack/androidx/releases/navigationevent#$versionRedirectingNavigationEvent)
-                    - Savedstate library `org.jetbrains.androidx.savedstate:savedstate:$versionSavedstate`. Based on [Jetpack Savedstate $versionRedirectingSavedstate](https://developer.android.com/jetpack/androidx/releases/savedstate#$versionRedirectingSavedstate)
-                    - WindowManager Core library `org.jetbrains.androidx.window:window-core:$versionWindow`. Based on [Jetpack WindowManager $versionRedirectingWindow](https://developer.android.com/jetpack/androidx/releases/window#$versionRedirectingWindow)
-
-                    ---
-                """.trimIndent()
-            )
-
+            appendLine("## Components")
             appendLine()
+            appendLine("### Gradle plugin")
+            appendLine()
+            appendLine("`org.jetbrains.compose` version `$versionCompose`")
+            appendLine()
+            appendLine("### Libraries")
+            appendLine()
+            appendLine("| Library group | Coordinates | Based on Jetpack |")
+            appendLine("|---------------|-------------|------------------|")
+            libraryRows.forEach { appendLine(formatLibraryRow(it)) }
+            appendLine()
+            appendLine("---")
             appendLine()
 
             val nonstandardSectionEntries = entries
@@ -275,6 +308,15 @@ fun checkPr() {
     println()
 
     when {
+        releaseNotes is ReleaseNotes.Specified && releaseNotes.hasYouTrackLinks -> {
+            err.println("""
+                "## Release Notes" must not contain links to youtrack.jetbrains.com
+                Move the link to the PR description outside "## Release Notes"
+
+                See the format in $prFormatLink
+            """.trimIndent())
+            exitProcess(1)
+        }
         releaseNotes is ReleaseNotes.Specified && releaseNotes.entries.isEmpty() -> {
             err.println("""
                 "## Release Notes" doesn't contain any items, or "### Section - Subsection" isn't specified
@@ -375,8 +417,9 @@ fun extractReleaseNotes(body: String?, prNumber: Int, prLink: String): ReleaseNo
         return sectionBody
             .drop(1)
             .split { it.startsWith("-") }
-            .map { entryBody ->
+            .mapNotNull { entryBody ->
                 val title = entryBody.first().trim().removePrefix("-").removeSuffix(".").trim()
+                if (title.isEmpty()) return@mapNotNull null
                 val details = entryBody.drop(1)
                     .dropWhile { it.isBlank() }
                     .dropLastWhile { it.isBlank() }
@@ -389,10 +432,11 @@ fun extractReleaseNotes(body: String?, prNumber: Int, prLink: String): ReleaseNo
     }
 
     return ReleaseNotes.Specified(
-        relNoteBody
+        entries = relNoteBody
             .split("\n")
             .split { it.trim().startsWith("#") }
-            .flatMap(::parseChangelogEntries)
+            .flatMap(::parseChangelogEntries),
+        hasYouTrackLinks = youTrackLinkRegex.containsMatchIn(relNoteBody)
     )
 }
 
@@ -452,46 +496,102 @@ fun entriesForRepo(repo: String, firstCommit: String, lastCommit: String): List<
 }
 
 /**
- * Extract redirection versions from core repo, file gradle.properties
+ * Extract redirection versions from core repo, file redirectversions.toml
  *
  * Example
- * https://raw.githubusercontent.com/JetBrains/compose-multiplatform-core/v1.8.0%2Bdev1966/gradle.properties
- * artifactRedirecting.androidx.graphics.version=1.0.1
+ * https://raw.githubusercontent.com/JetBrains/compose-multiplatform-core/refs/heads/jb-main/redirectversions.toml
+ * "androidx.graphics" = "1.0.1"
  */
 fun androidxLibToRedirectionVersion(commit: String): Map<String, String> {
-    val gradleProperties = githubContentOf("JetBrains/compose-multiplatform-core", "gradle.properties", commit)
-    val regexV1 = Regex("artifactRedirecting\\.androidx\\.(.*)\\.version=(.*)")
-    val regexV2 = Regex("artifactRedirection\\.version\\.androidx\\.(.*)=(.*)") // changed in https://github.com/JetBrains/compose-multiplatform-core/pull/1946/files#diff-3d103fc7c312a3e136f88e81cef592424b8af2464c468116545c4d22d6edcf19R100
-    return listOf(regexV1, regexV2).flatMap { it.findAll(gradleProperties) }.associate { result ->
+    val redirectVersions = githubContentOf("JetBrains/compose-multiplatform-core", "redirectversions.toml", commit)
+    val regex = Regex("\"androidx\\.(.+?)\"\\s*=\\s*\"(.+?)\"")
+    return regex.findAll(redirectVersions).associate { result ->
         result.groupValues[1].trim() to result.groupValues[2].trim()
     }
 }
 
 /**
- * Extract versions from CI config, file .teamcity/compose/Library.kt
+ * Extract versions of the libraries that are published in [commit] from CI config, file [libraryKtPath]
+ * Libraries from `excludedLibraries` are absent in the result
  *
  * Example
  * https://jetbrains.team/p/ui/repositories/compose-teamcity-config/files/8f8408ccd05a9188895969b1fa0243050716baad/.teamcity/compose/Library.kt?tab=source&line=37&lines-count=1
  * Library.CORE_BUNDLE -> "1.1.0-alpha01"
  */
 fun androidxLibToVersion(commit: String): Map<String, String> {
-    val repo = "ssh://git@git.jetbrains.team/ui/compose-teamcity-config.git"
-    val file = ".teamcity/compose/Library.kt"
     val libraryKt = try {
-        spaceContentOf(repo, file, commit)
-    } catch (_: Exception) {
-        ""
-    }
-
-    return if (libraryKt.isBlank()) {
-        println("Can't find library versions in $repo for $commit. Either the format is changed, or you need to register your ssh key in https://jetbrains.team/m/me/authentication?tab=GitKeys")
-        emptyMap()
-    } else {
-        val regex = Regex("Library\\.(.*)\\s*->\\s*\"(.*)\"")
-        return regex.findAll(libraryKt).associate { result ->
-            result.groupValues[1].trim() to result.groupValues[2].trim()
+        spaceContentOf(teamcityConfigRepo, libraryKtPath, commit)
+    } catch (e: Exception) {
+        try {
+            localLibraryKtPath.readText()
+        } catch (e: Exception) {
+            throw IllegalStateException(
+                "Can't read $libraryKtPath from $teamcityConfigRepo for $commit. Either $commit doesn't exist there," +
+                    " or you need to register your ssh key in https://jetbrains.team/m/me/authentication?tab=GitKeys",
+                e
+            )
         }
     }
+    check(libraryKt.isNotBlank()) {
+        "$libraryKtPath in $teamcityConfigRepo for $commit is empty"
+    }
+
+    val publishingVersions = libraryKt
+        .substringAfter("val Library.publishingVersion", "")
+        .substringAfter("{", "")
+        .substringBefore("\n}")
+    check(publishingVersions.isNotBlank()) {
+        "Can't find `Library.publishingVersion` in $libraryKtPath for $commit. Probably the format is changed"
+    }
+
+    val excluded = excludedLibraries(libraryKt, commit)
+    return Regex("Library\\.(\\w+)\\s*->\\s*\"(.+?)\"")
+        .findAll(publishingVersions)
+        .associate { it.groupValues[1] to it.groupValues[2].trim() }
+        .filterKeys { it !in excluded }
+}
+
+/**
+ * Names of the libraries that aren't published in [commit] - `excludedLibraries` in [libraryKtPath]
+ */
+fun excludedLibraries(libraryKt: String, commit: String): Set<String> {
+    check(libraryKt.contains("excludedLibraries")) {
+        "Can't find `excludedLibraries` in $libraryKtPath for $commit. Probably the format is changed"
+    }
+    val excluded = libraryKt.substringAfter("excludedLibraries").substringAfter("setOf(").substringBefore(")")
+    return Regex("Library\\.(\\w+)").findAll(excluded).mapTo(mutableSetOf()) { it.groupValues[1] }
+}
+
+/**
+ * The state of a library in the release it was published in, parsed from the `### Libraries` table
+ */
+data class PublishedLibrary(
+    val version: String,
+    val redirectVersion: String,
+)
+
+/**
+ * Parse the `### Libraries` table of the latest release in [changelog], keyed by the first column.
+ *
+ * A parsed line looks like:
+ * ```
+ * | Runtime | `org.jetbrains.compose.runtime:runtime*:1.12.0-beta03` | [Runtime 1.12.0-beta02](https://developer.android.com/jetpack/androidx/releases/compose-runtime#1.12.0-beta02) |
+ * ```
+ */
+fun parsePublishedLibraries(changelog: String): Map<String, PublishedLibrary> {
+    val versionRegex = Regex("`[^`]*:([^:`]+)`")
+    val redirectVersionRegex = Regex("#([^)#]+)\\)")
+    val result = mutableMapOf<String, PublishedLibrary>()
+
+    for (line in changelog.lineSequence()) {
+        if (!line.startsWith("| ")) continue
+        val title = line.removePrefix("|").substringBefore("|").trim()
+        val version = versionRegex.find(line)?.groupValues?.get(1) ?: continue
+        val redirectVersion = redirectVersionRegex.find(line)?.groupValues?.get(1) ?: continue
+        result.putIfAbsent(title, PublishedLibrary(version, redirectVersion))
+    }
+
+    return result
 }
 
 fun githubContentOf(repo: String, path: String, commit: String): String {
@@ -520,7 +620,7 @@ fun gitLogShas(folder: File, firstCommit: String, lastCommit: String, additional
  */
 fun githubClone(repo: String): File {
     val url = "https://github.com/$repo"
-    val folder = File("build/github/$repo")
+    val folder = scriptDir.resolve("build/github/$repo")
     val absolutePath = folder.absolutePath
     if (!folder.exists() || folder.listFiles()?.isEmpty() == true) {
         folder.mkdirs()
@@ -559,7 +659,10 @@ sealed interface ReleaseNotes {
         override val entries: List<ChangelogEntry> get() = emptyList()
     }
 
-    class Specified(override val entries: List<ChangelogEntry>): ReleaseNotes
+    class Specified(
+        override val entries: List<ChangelogEntry>,
+        val hasYouTrackLinks: Boolean
+    ): ReleaseNotes
 }
 
 /**
@@ -678,5 +781,14 @@ class Cache<K, V>(private val create: (K) -> V) {
     private val map = mutableMapOf<K,V>()
     operator fun get(key: K): V = map.getOrPut(key) { create(key) }
 }
+
+// Avoid using __FILE__ here since it has a caching bug
+// https://youtrack.jetbrains.com/issue/KT-77524/
+fun getScriptPathFromArgs(): File =
+    System.getProperty("sun.java.command")
+        ?.split(" ")
+        ?.find { it.endsWith(".kts") }
+        ?.let { File(it).canonicalFile }
+        ?: error("Can't find script path from args: ${System.getProperty("sun.java.command")}")
 
 //endregion

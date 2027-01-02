@@ -3,6 +3,8 @@ Each Pull Request should contain "## Release Notes" section that describes chang
 Each release, changes from all PRs are combined into a list and added to CHANGELOG.md
 (by [changelog.main.kts](changelog.main.kts) script).
 
+"## Release Notes" must not contain links to YouTrack (youtrack.jetbrains.com).
+
 ## Possible Release Notes
 
 ### No Release Notes
@@ -86,4 +88,5 @@ https://github.com/JetBrains/compose-multiplatform-core/edit/jb-main/.github/PUL
 - Lifecycle              # specific module, prefer it over the platform ones
 - Navigation             # specific module, prefer it over the platform ones
 - SavedState             # specific module, prefer it over the platform ones
+- HTML                   # specific module, prefer it over the platform ones
 ```

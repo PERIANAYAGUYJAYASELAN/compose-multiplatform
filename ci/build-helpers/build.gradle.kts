@@ -11,7 +11,9 @@ subprojects {
     version = project.property("deploy.version") as String
 
     repositories {
-        mavenCentral()
+        mavenCentral {
+            url = uri("https://cache-redirector.jetbrains.com/maven-central")
+        }
     }
 
     plugins.withType(JavaBasePlugin::class.java) {
@@ -61,7 +63,7 @@ fun PublishingExtension.configurePublishing(project: Project) {
             name = "ComposeInternalRepo"
             url = uri(
                 System.getenv("COMPOSE_INTERNAL_REPO_URL")
-                    ?: "https://maven.pkg.jetbrains.space/public/p/compose/internal"
+                    ?: "https://packages.jetbrains.team/maven/p/cmp/dev"
             )
             credentials {
                 username =

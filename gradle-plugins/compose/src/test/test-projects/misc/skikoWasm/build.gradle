@@ -1,3 +1,8 @@
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsPlugin
+
 plugins {
     id "org.jetbrains.kotlin.multiplatform"
     id "org.jetbrains.kotlin.plugin.compose"
@@ -9,17 +14,17 @@ kotlin {
         browser()
         binaries.executable()
     }
-    wasm {
+    wasmJs {
         browser()
         binaries.executable()
     }
     sourceSets {
         commonMain {
             dependencies {
-                implementation(compose.ui)
-                implementation(compose.foundation)
-                implementation(compose.material)
-                implementation(compose.runtime)
+                implementation("org.jetbrains.compose.ui:ui:COMPOSE_VERSION_PLACEHOLDER")
+                implementation("org.jetbrains.compose.foundation:foundation:COMPOSE_VERSION_PLACEHOLDER")
+                implementation("org.jetbrains.compose.material:material:COMPOSE_VERSION_PLACEHOLDER")
+                implementation("org.jetbrains.compose.runtime:runtime:COMPOSE_VERSION_PLACEHOLDER")
             }
         }
     }
@@ -29,5 +34,17 @@ kotlin {
 afterEvaluate {
     afterEvaluate {
         dependencies.add(kotlin.targets.js.compilations.main.compileDependencyConfigurationName, "org.jetbrains.kotlin:kotlin-stdlib")
+    }
+}
+
+allprojects { subproject ->
+    // TODO https://youtrack.jetbrains.com/issue/CMP-11110 Remove compromised root certificate workaround after updating to Kotlin 2.5.0
+    // Override the node version to fix https://youtrack.jetbrains.com/issue/CMP-11011
+    // Workaround is from https://youtrack.jetbrains.com/issue/KT-90732
+    subproject.plugins.withType(NodeJsPlugin).configureEach {
+        subproject.extensions.getByType(NodeJsEnvSpec).version.set("26.12.1")
+    }
+    subproject.plugins.withType(WasmNodeJsPlugin).configureEach {
+        subproject.extensions.getByType(WasmNodeJsEnvSpec).version.set("26.12.1")
     }
 }

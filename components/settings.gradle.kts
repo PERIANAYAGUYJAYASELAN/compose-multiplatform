@@ -1,9 +1,11 @@
 pluginManagement {
     repositories {
         google()
+        mavenCentral {
+            url = uri("https://cache-redirector.jetbrains.com/maven-central")
+        }
+        maven("https://packages.jetbrains.team/maven/p/cmp/dev")
         gradlePluginPortal()
-        mavenCentral()
-        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
         if (extra["compose.useMavenLocal"] == "true") {
             mavenLocal()
         }
@@ -15,6 +17,7 @@ pluginManagement {
         id("org.jetbrains.kotlin.plugin.compose").version(extra["kotlin.version"] as String)
         id("org.jetbrains.compose").version(extra["compose.version"] as String)
         id("com.android.library").version(extra["agp.version"] as String)
+        id("com.android.kotlin.multiplatform.library").version(extra["agp.version"] as String)
         id("org.jetbrains.kotlinx.binary-compatibility-validator").version("0.17.0")
     }
 
@@ -30,8 +33,16 @@ dependencyResolutionManagement {
             mavenLocal() // mavenLocal should be the first to get the correct version of skiko during a local build.
         }
         google()
-        mavenCentral()
-        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
+        mavenCentral {
+            url = uri("https://cache-redirector.jetbrains.com/maven-central")
+        }
+        maven("https://packages.jetbrains.team/maven/p/cmp/dev")
+    }
+
+    versionCatalogs {
+        create("libs") {
+            version("compose", extra["compose.version"].toString())
+        }
     }
 }
 
